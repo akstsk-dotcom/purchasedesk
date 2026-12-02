@@ -1826,9 +1826,22 @@ function vGRN(){
     <label class="f">Receive against PO<select class="in" id="gpo"><option value="">— Select open PO —</option>${open.map(p=>`<option value="${esc(p.no)}">${esc(p.no)} · ${esc(p.brand)} · ${esc(p.by)} · ${fdate(p.date)}</option>`).join('')}</select></label>
     <label class="f">Or direct inward (no PO)<select class="in" id="gbrand"><option value="">— Brand —</option>${CONFIG.BRANDS.map(b=>`<option>${b}</option>`).join('')}</select></label>
     <button class="btn gold" onclick="startGRN($('#gpo').value,$('#gbrand').value)">Start GRN</button></div></div>
+  <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><input class="in search" id="gposq" placeholder="🔍 Type item code / name to find the open PO it was ordered on…" oninput="grnPoSearch(this.value)"></div><div id="gposr"></div></div>
   <h2 class="sec">GRN Register</h2>
   ${S.db.grns.length?`<div class="tscroll"><table class="t"><thead><tr><th>GRN No</th><th>Date</th><th>Brand</th><th>Supplier</th><th>PO No</th><th>Invoice</th><th>Received By</th><th class="num">Good</th><th class="num">Breakage</th><th class="num">Short</th></tr></thead><tbody>
   ${S.db.grns.map(g=>`<tr style="cursor:pointer" onclick="viewGRN('${esc(g.no)}')"><td class="nw"><b>${esc(g.no)}</b></td><td class="nw">${fdate(g.date)}</td><td><span class="tag">${esc(g.brand)}</span></td><td>${esc(g.supplier||'–')}</td><td class="nw">${esc(g.poNo||'Direct')}</td><td>${esc(g.invNo)}<div class="muted" style="font-size:11px">${fdate(g.invDate)}</div></td><td>${esc(g.by)}</td><td class="num">${nf(sum(g,'qty'))}</td><td class="num">${sum(g,'brk')?`<span class="low">${nf(sum(g,'brk'))}</span>`:'–'}</td><td class="num">${sum(g,'short')?`<span class="low">${nf(sum(g,'short'))}</span>`:'–'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">No GRNs yet</div>'}`;
+}
+function grnPoSearch(q){
+  const el=$('#gposr'); if(!el) return; q=String(q||'').trim().toLowerCase();
+  if(!q){ el.innerHTML=''; return; }
+  const toks=q.split(/\s+/), rows=[];
+  S.db.pos.filter(p=>p.status==='Open'||p.status==='Partial').forEach(p=>p.lines.forEach(l=>{
+    const hay=(String(l.sku)+' '+String(l.name)).toLowerCase(); if(!toks.every(t=>hay.includes(t))) return;
+    const pend=Math.max(0,(+l.qty||0)-(+l.rcv||0)); if(pend>0) rows.push({p,l,pend}); }));
+  rows.sort((a,b)=>String(a.p.date).localeCompare(String(b.p.date)));
+  el.innerHTML = rows.length ? `<div style="margin-top:8px">`+rows.slice(0,30).map(r=>{ const it=S.idx[key(r.p.brand,r.l.sku)]; return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap">${imgHTML(it)}<div style="flex:1;min-width:150px"><div class="iname">${esc(r.l.name)}</div><span class="sku">${esc(r.l.sku)}</span> <span class="tag">${esc(r.p.brand)}</span>
+    <div class="muted" style="font-size:11.5px;margin-top:2px"><b>${esc(r.p.no)}</b> · ${esc(r.p.by)} · ${fdate(r.p.date)}${r.p.deliverAt?' · '+esc(r.p.deliverAt):''}<br>Ordered ${nf(r.l.qty)} · Received ${nf(r.l.rcv||0)} · Pending <b>${nf(r.pend)}</b></div></div>
+    <button class="btn sm gold" onclick="startGRN('${esc(r.p.no)}')">Receive (GRN)</button></div>`; }).join('')+`</div>` : '<div class="muted" style="padding:8px">No open PO has this item pending.</div>';
 }
 function startGRN(poNo, brand){
   if(!poNo && !brand) return toast('Select a PO or a brand',true);
