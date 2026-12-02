@@ -1294,6 +1294,7 @@ function renderLogin(){
     ${adm?'':`<div style="text-align:right;margin-top:6px"><a href="#" style="font-size:12.5px;font-weight:700" onclick="S.fp={step:1,who:''};S.loginMode='forgot';renderLogin();return false">Forgot password?</a></div>`}<div id="lerr" class="low" style="font-size:12.5px;margin-top:8px;min-height:16px"></div>
     <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn gold" id="lbtn" onclick="${adm?'adminSignIn()':'login()'}">Sign in</button>
       <a href="#" class="muted" style="font-size:12.5px;margin-left:auto" onclick="S.loginMode='${adm?'staff':'admin'}';renderLogin();return false">${adm?'← Staff login':'Admin login'}</a></div>
+    <div class="installLnk" style="margin-top:14px;text-align:center"><button class="btn" type="button" style="font-weight:800" onclick="installApp()">⬇ Install App on this phone</button></div>
     <div class="note" style="margin-top:16px">${API.live()?'Connected to the live database – shared by the whole team.':'Demo mode — data stays on this device only.'} Forgot your password? Tap “Forgot password?” to get an OTP on your registered mobile.</div>
   </div></div>`;
   ['lid','lpw'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter') (adm?adminSignIn():login()); }); });
@@ -2434,9 +2435,10 @@ if(PWA.standalone) document.documentElement.classList.add('standalone');
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); PWA.prompt=e; showInstall(); });
 addEventListener('appinstalled', ()=>{ PWA.prompt=null; showInstall(); toast('PO Desk installed on this device'); });
-function showInstall(){ const b=$('#installBtn'); if(!b) return; b.classList.toggle('hide', PWA.standalone || !(PWA.prompt || isIOS)); }
+function showInstall(){ const b=$('#installBtn'); if(!b) return; b.classList.toggle('hide', PWA.standalone); document.querySelectorAll('.installLnk').forEach(x=>x.classList.toggle('hide', PWA.standalone)); }
 async function installApp(){
   if(PWA.prompt){ PWA.prompt.prompt(); const r=await PWA.prompt.userChoice; if(r.outcome==='accepted') PWA.prompt=null; showInstall(); return; }
+  if(!isIOS) modal('Install on Android', '<ol style="line-height:1.9;font-size:14px;margin:0;padding-left:20px"><li>Open this link in <b>Chrome</b> (not inside WhatsApp or another app)</li><li>Tap the <b>⋮</b> menu (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Tap <b>Install</b></li></ol>');
   if(isIOS) modal('Install on iPhone', '<ol style="line-height:1.9;font-size:14px;margin:0;padding-left:20px"><li>Open this link in <b>Safari</b></li><li>Tap the <b>Share</b> button (square with arrow)</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b></li></ol>');
 }
 function netState(){ $('#offline').classList.toggle('hide', navigator.onLine); }
