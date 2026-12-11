@@ -791,9 +791,10 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 17:50";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 18:10";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
+<script id="modeinit">try{var m=localStorage.getItem('sspl_mode');if(!m)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-mode',m);var t=localStorage.getItem('sspl_th');if(t)document.documentElement.setAttribute('data-th',t)}catch(e){}</script>
 </head>
 <body>
 <div id="intro" onclick="this.classList.add('skip')">
@@ -2702,6 +2703,39 @@ html[data-th]:not([data-th=royal]) #santa .wch{background:var(--navy)}
 .sw button.on{box-shadow:0 0 0 2.5px #0d0d12}
 .sw small{font-size:11px;color:var(--muted,#6B7684);font-weight:600;margin-right:2px}
 @media print{.sw{display:none!important}}
+
+@media screen{
+html[data-mode=dark] .chip.on{background:#2b3345!important;color:#fff;border-color:#3a4458}
+html[data-mode=dark] #backbar{max-width:100%;box-sizing:border-box;left:0;right:0}
+html[data-mode=dark]{background:var(--paper)}
+html[data-mode=dark] table.t tbody td{background:var(--card)!important}
+html[data-mode=dark] table.t tbody tr:nth-child(even) td{background:var(--zebra)!important}
+html[data-mode=dark] #backbar,html[data-mode=dark] #backbar.on,html[data-mode=dark] .hub,html[data-mode=dark] body.mobile .tscroll{background:var(--paper)!important;color:var(--ink)}
+html[data-mode=dark] #backbar .bk,html[data-mode=dark] #backbar .bt{color:var(--navy)}
+html[data-mode=dark] body.mobile table.t.cards tr{background:var(--card)!important;border-color:var(--line)}
+html[data-mode=dark]{color-scheme:dark;--paper:#0F1115;--card:#171A21;--ink:#E7E9EF;--muted:#9AA3B2;--line:#2A2F3A;--zebra:#1C2028;--navy:#8FB0E8;--sh:0 6px 20px rgba(0,0,0,.45)}
+html[data-mode=dark][data-th=emerald]{--navy:#34d399}html[data-mode=dark][data-th=sunset]{--navy:#fb923c}html[data-mode=dark][data-th=charcoal]{--navy:#cbd5e1}html[data-mode=dark][data-th=ocean]{--navy:#22d3ee}html[data-mode=dark][data-th=plum]{--navy:#c4b5fd}
+html[data-mode=dark] body{background:var(--paper)!important;color:var(--ink)}
+html[data-mode=dark] .card,html[data-mode=dark] .mbox,html[data-mode=dark] .tscroll,html[data-mode=dark] .chip:not(.on),html[data-mode=dark] .qty,html[data-mode=dark] .btn.ghost,html[data-mode=dark] .btn.red,html[data-mode=dark] #uav,html[data-mode=dark] #uamenu,html[data-mode=dark] .race,html[data-mode=dark] body:not(.mobile) #app>nav.tabs,html[data-mode=dark] body.mobile .tabs,html[data-mode=dark] .thumb{background:var(--card)!important;color:var(--ink);border-color:var(--line)}
+html[data-mode=dark] .in,html[data-mode=dark] input,html[data-mode=dark] select,html[data-mode=dark] textarea{background:#12151b!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-mode=dark] h2.sec,html[data-mode=dark] .brand-title,html[data-mode=dark] .bcard .bn,html[data-mode=dark] .hubtitle,html[data-mode=dark] .userbar b{color:var(--ink)!important}
+html[data-mode=dark] .tab{color:#aab2c0}
+html[data-mode=dark] .tabs .tab:hover:not(.on){background:#222733!important}
+html[data-mode=dark] .tabs .tab.on{background:#2b3345!important;color:#fff!important}
+html[data-mode=dark] table.t th,html[data-mode=dark] table.t thead th{background:#252b38!important}
+html[data-mode=dark] table.t td{border-bottom-color:var(--line)}
+html[data-mode=dark] table.t tbody tr:hover td{background:#232a36!important}
+html[data-mode=dark] .btn.gold.sm,html[data-mode=dark] #uamenu .pill.admin{background:#2b3a55!important;color:#fff!important}
+html[data-mode=dark] #uamenu .ub-actions button{background:#12151b;color:var(--ink);border-color:var(--line)}
+html[data-mode=dark] #uamenu .ub-actions button:hover{background:#222733}
+html[data-mode=dark] .note,html[data-mode=dark] .appr{background:#2a2410!important;border-color:#5a4a14;color:#f2e3a8}
+html[data-mode=dark] #santa .snb,html[data-mode=dark] #santa .snx,html[data-mode=dark] #santa .snm{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode=dark] #santa .snb button{background:#2b3345}
+html[data-mode=dark] .sw button{border-color:var(--card)}
+html[data-mode=dark] .sw button.on{box-shadow:0 0 0 2.5px #e7e9ef}
+html[data-mode=dark] .foot,html[data-mode=dark] .muted{color:var(--muted)}
+}
+.sw .mb{width:auto;height:22px;border-radius:999px;border:1px solid var(--line,#dcdfe6);background:var(--card,#fff);color:var(--ink,#12233A);box-shadow:none;font-size:11.5px;font-weight:700;padding:0 10px;margin-left:6px;cursor:pointer}
 </style>
 <script id="ui2js">
 (function(){
@@ -2742,6 +2776,11 @@ html[data-th]:not([data-th=royal]) #santa .wch{background:var(--navy)}
   [].forEach.call(sw.querySelectorAll('button'),function(b){ b.onclick=function(){ setTh(b.dataset.t); }; });
   var th='royal'; try{ th=localStorage.getItem('sspl_th')||'royal'; }catch(e){}
   setTh(THS.some(function(t){return t[0]==th})?th:'royal');
+  var mb=document.createElement('button'); mb.type='button'; mb.className='mb'; mb.setAttribute('aria-label','Light or dark mode'); sw.appendChild(mb);
+  function setMode(m){ document.documentElement.setAttribute('data-mode',m); mb.textContent=m==='dark'?'\u2600 Light':'\u263E Dark'; try{localStorage.setItem('sspl_mode',m)}catch(e){}
+    var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.setAttribute('content',m==='dark'?'#0F1115':(TC[document.documentElement.getAttribute('data-th')]||'#0B2545')); }
+  mb.onclick=function(){ setMode(document.documentElement.getAttribute('data-mode')==='dark'?'light':'dark'); };
+  setMode(document.documentElement.getAttribute('data-mode')==='dark'?'dark':'light');
 })();
 </script>
 
