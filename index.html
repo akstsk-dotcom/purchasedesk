@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 17:30";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 17:50";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -2652,7 +2652,7 @@ applyView();
 <!-- ===== UI2: slim header + avatar menu, grouped sidebar, colour rules, sticky tables · App designed by Ankit ===== -->
 <style id="ui2css">
 body:not(.mobile) #app>.userbar{display:none!important}
-.brand-marks img{height:44px!important}
+body:not(.mobile) .brand-marks img{height:44px!important}
 body:not(.mobile) .brand-head{padding-bottom:4px!important}
 #uav{display:none;align-items:center;gap:8px;background:#fff;border:1px solid var(--line,#dcdfe6);border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink,#12233A);box-shadow:0 2px 8px rgba(16,16,24,.08);flex:none}
 body:not(.mobile) #uav.on{display:flex}
@@ -2687,6 +2687,21 @@ table.t tbody tr:has(.st-cancelled,.st-rejected) td:first-child{box-shadow:inset
 table.t tbody tr:has(.st-received,.st-approved) td:first-child{box-shadow:inset 3px 0 0 #1E9E5A}
 table.t tbody tr:has(.st-pending,.st-partial,.st-open) td:first-child{box-shadow:inset 3px 0 0 #C9A227}
 @media print{#uav,#uamenu{display:none!important}}
+
+html[data-th=emerald]{--blk:#052e22;--navy:#065f46;--gold:#f5b942;--h2:#0f766e}
+html[data-th=sunset]{--blk:#431407;--navy:#9a3412;--gold:#fcd34d;--h2:#c2410c}
+html[data-th=charcoal]{--blk:#111827;--navy:#1f2937;--gold:#C9A227;--h2:#4b5563}
+html[data-th=ocean]{--blk:#042f3e;--navy:#0e7490;--gold:#fbbf24;--h2:#0891b2}
+html[data-th=plum]{--blk:#2e1065;--navy:#6d28d9;--gold:#fbbf24;--h2:#a21caf}
+html[data-th]:not([data-th=royal]) .kpi{background:linear-gradient(145deg,var(--h2),var(--blk))}
+html[data-th]:not([data-th=royal]) table.t th,html[data-th]:not([data-th=royal]) table.t thead th{background:var(--blk)}
+html[data-th]:not([data-th=royal]) .tabs .tab.on{background:var(--blk)}
+html[data-th]:not([data-th=royal]) #santa .wch{background:var(--navy)}
+.sw{display:flex;gap:7px;align-items:center;justify-content:center;margin:2px 0 0}
+.sw button{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #c9c9d3;cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2.5px #0d0d12}
+.sw small{font-size:11px;color:var(--muted,#6B7684);font-weight:600;margin-right:2px}
+@media print{.sw{display:none!important}}
 </style>
 <script id="ui2js">
 (function(){
@@ -2714,6 +2729,19 @@ table.t tbody tr:has(.st-pending,.st-partial,.st-open) td:first-child{box-shadow
         if(g&&g!==last){ var d=document.createElement('div'); d.className='tg'; d.textContent=g; nav.insertBefore(d,b); } last=g||last; }); }
     new MutationObserver(lab).observe(nav,{childList:true}); lab();
   }
+})();
+
+(function(){
+  var hdr=document.querySelector('header.brand-head'); if(!hdr||document.getElementById('sw')) return;
+  var THS=[['royal','linear-gradient(135deg,#0B2545,#333186)'],['emerald','linear-gradient(135deg,#052e22,#10b981)'],['sunset','linear-gradient(135deg,#431407,#F7911C)'],['charcoal','linear-gradient(135deg,#0b0f19,#6b7280)'],['ocean','linear-gradient(135deg,#042f3e,#22d3ee)'],['plum','linear-gradient(135deg,#2e1065,#c026d3)']];
+  var sw=document.createElement('div'); sw.className='sw noprint'; sw.id='sw'; hdr.appendChild(sw);
+  var TC={royal:'#0B2545',emerald:'#065f46',sunset:'#9a3412',charcoal:'#1f2937',ocean:'#0e7490',plum:'#6d28d9'};
+  function setTh(t){ document.documentElement.setAttribute('data-th',t); [].forEach.call(sw.querySelectorAll('button'),function(b){ b.className=b.dataset.t==t?'on':''; });
+    try{ localStorage.setItem('sspl_th',t); }catch(e){} var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',TC[t]||'#0B2545'); }
+  sw.innerHTML='<small>Theme</small>'+THS.map(function(t){ return '<button type="button" data-t="'+t[0]+'" title="'+t[0]+'" aria-label="'+t[0]+' theme" style="background:'+t[1]+'"></button>'; }).join('');
+  [].forEach.call(sw.querySelectorAll('button'),function(b){ b.onclick=function(){ setTh(b.dataset.t); }; });
+  var th='royal'; try{ th=localStorage.getItem('sspl_th')||'royal'; }catch(e){}
+  setTh(THS.some(function(t){return t[0]==th})?th:'royal');
 })();
 </script>
 
