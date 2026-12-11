@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 11:55";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 13:55";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -1240,7 +1240,7 @@ function renderTabs(){
   $('#tabs').innerHTML = TABS.filter(t=>canTab(t[0])).map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')">${ICON[t[2]]}<span>${document.body.classList.contains('mobile')&&t[0]==='grn'?'GRN':t[1]}${t[0]==='pos'&&canApprove()&&pendCount()?` <span class="badge">${pendCount()}</span>`:''}${t[0]==='report'&&oldLying()?` <span class="badge">${oldLying()}</span>`:''}${t[0]==='claims'&&S.db.claims.some(c=>c.status!=='Received')?` <span class="badge">${S.db.claims.filter(c=>c.status!=='Received').length}</span>`:''}</span></button>`).join('');
 }
 function canApprove(){ return S.head || S.admin; }
-const TAB_ROLES = {home:'*',stock:'*',newpo:['sales','head'],pos:'*',grn:['warehouse','head'],sale:['warehouse','head'],transfer:['warehouse','head'],claims:['warehouse','head'],report:'*',admin:['head']};
+const TAB_ROLES = {home:'*',stock:'*',newpo:['sales','head'],pos:'*',grn:['warehouse','head'],sale:['warehouse','sales','head'],transfer:['warehouse','head'],claims:['warehouse','head'],report:'*',admin:['head']};
 function canTab(t){ if(S.admin) return true; const r=TAB_ROLES[t]; return r==='*' || !!(r && r.includes(S.role)); }
 const ROLE_LBL = {sales:'Salesperson',warehouse:'Warehouse team',head:'Team head'};
 function pendCount(){ return S.db.pos.filter(p=>p.status==='Pending').length; }
@@ -2124,9 +2124,9 @@ function poTrackHTML(p){
 }
 
 /* ---------- SALE TAB (stock out) ---------- */
-function saleInit(){ if(!S.sale) S.sale={loc:openLoc(),type:'Client',poNo:'',client:'',sp:(S.role==='warehouse'||S.admin)?'':(S.user||''),date:today(),ref:'',billFrom:'',inv:'',remarks:'',lines:[],q:''}; }
+function saleInit(){ if(!S.sale) S.sale={loc:openLoc(),type:'Client',poNo:'',client:'',sp:(S.role==='warehouse'||S.admin)?'':(S.user||''),date:today(),ref:'',billFrom:'',inv:'',gp:'',remarks:'',lines:[],q:''}; }
 function saleReset(){ S.sale=null; saleInit(); }
-function clientPOsLying(){ const m={}; S.track.forEach(r=>{ if(r.wh<=0) return; const o=m[r.po]||(m[r.po]={no:r.po,client:r.client,sp:r.sp,wh:0,age:0}); o.wh+=r.wh; o.age=Math.max(o.age,r.age); }); return Object.values(m).sort((a,b)=>b.age-a.age); }
+function clientPOsLying(){ const m={}; const mineOnly=(S.role==='sales'&&!S.admin&&!S.head); S.track.forEach(r=>{ if(r.wh<=0) return; if(mineOnly && !String(r.sp).split(', ').includes(S.user)) return; const o=m[r.po]||(m[r.po]={no:r.po,client:r.client,sp:r.sp,wh:0,age:0}); o.wh+=r.wh; o.age=Math.max(o.age,r.age); }); return Object.values(m).sort((a,b)=>b.age-a.age); }
 function vSale(){
   saleInit(); const t=S.saleTab||'new';
   $('#view').innerHTML=`<h2 class="sec">Sale – Stock Out</h2>
@@ -2147,6 +2147,7 @@ function setSaleType(t){ saleInit(); const s=S.sale; if(s.type===t) return; if(s
 function saleForm(){
   const s=S.sale, cl=s.type==='Client', list=clientPOsLying(), users=S.db.users.filter(u=>u.role!=='warehouse').map(u=>u.name);
   if(!cl && s.sp && !users.includes(s.sp)) users.push(s.sp);
+  if(S.role==='sales'&&!S.admin&&!S.head){ users.length=0; users.push(S.user); s.sp=S.user; }
   $('#saleBody').innerHTML=`
   <div class="card" style="margin-bottom:14px">
     <div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:6px">Sale type *</div>
@@ -2159,6 +2160,7 @@ function saleForm(){
     <div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px">Bill from *</div>
     <div class="chips"><button class="chip ${s.billFrom==='GHTY'?'on':''}" onclick="setSaleBill('GHTY')">🏢 GUWAHATI (SSPL)</button><button class="chip ${s.billFrom==='JORABAT'?'on':''}" onclick="setSaleBill('JORABAT')">🏬 JORABAT (SSPL MEGHALAYA)</button></div>
     <div class="fgrid" style="margin-top:12px"><label class="f">Sale invoice no. *<input class="in" id="s_inv" value="${esc(s.inv)}" placeholder="Tally sales invoice no." autocapitalize="characters" spellcheck="false"></label>
+      <label class="f">Gate pass no. *<input class="in" id="s_gp" value="${esc(s.gp)}" placeholder="Gate pass no. (compulsory)" autocapitalize="characters" spellcheck="false"></label>
       <label class="f">Stock out from warehouse *<select class="in" id="s_loc" onchange="setSaleLoc(this.value)">${S.db.locs.map(l=>`<option ${l.name===s.loc?'selected':''}>${esc(l.name)}</option>`).join('')}</select><span class="muted" style="font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px">Stock will reduce from this location</span></label>
       <label class="f">Sale / delivery date *<input class="in" type="date" id="s_date" value="${esc(s.date)}" max="${today()}"></label>
       <label class="f" style="grid-column:span 2">Remarks<input class="in" id="s_rem" value="${esc(s.remarks)}" placeholder="optional"></label></div>
@@ -2166,7 +2168,7 @@ function saleForm(){
   ${cl?'':`<div class="card" style="margin-bottom:14px"><div class="bar" style="margin:0"><input class="in search" id="s_q" placeholder="Search item code or name to sell from free stock…" value="${esc(s.q)}"></div><div id="s_res"></div></div>`}
   <div id="s_lines"></div>
   <div class="actions"><button class="btn gold" onclick="saveSale()">Record Sale &amp; Stock Out</button><button class="btn ghost" onclick="if(!S.sale.lines.length||confirm('Clear this sale?')){saleReset();vSale()}">Clear</button></div>`;
-  const b={s_client:'client',s_date:'date',s_inv:'inv',s_rem:'remarks'};
+  const b={s_client:'client',s_date:'date',s_inv:'inv',s_gp:'gp',s_rem:'remarks'};
   for(const id in b){ const el=$('#'+id); if(el) el.addEventListener('input',e=>s[b[id]]=e.target.value); }
   const sp=$('#s_sp'); if(sp) sp.addEventListener('change',e=>s.sp=e.target.value);
   const q=$('#s_q'); if(q) q.addEventListener('input',e=>{ s.q=e.target.value; saleRes(); });
@@ -2200,7 +2202,12 @@ async function saveSale(){
   if(!s.billFrom) return toast('Select Bill from (Guwahati / Jorabat)',true);
   s.inv=(s.inv||'').trim(); if(!s.inv) return toast('Enter the sale invoice no.',true);
   if(!s.loc) return toast('Select the warehouse location stock goes out from',true);
-  { const dup=(S.db.sales||[]).find(x=>x.status!=='Cancelled'&&x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===s.inv.toUpperCase()); if(dup&&!confirm('Invoice '+s.inv+' ('+SALE_FROM[s.billFrom]+') is already recorded in '+dup.no+'. Record again?')) return; }
+  s.gp=(s.gp||'').trim(); if(!s.gp) return toast('Enter the gate pass no. (compulsory)',true);
+  { const live=(S.db.sales||[]).filter(x=>x.status!=='Cancelled'&&x.type!=='Booking');
+    const d1=live.find(x=>x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===s.inv.toUpperCase());
+    if(d1){ alert('DUPLICATE ENTRY – STOPPED\n\nInvoice '+s.inv+' ('+SALE_FROM[s.billFrom]+') is already recorded in '+d1.no+' by '+(d1.by||'-')+' on '+fdate(d1.date)+'.\nStock was NOT reduced again.'); return; }
+    const d2=live.find(x=>String(x.gp||'').trim().toUpperCase()===s.gp.toUpperCase());
+    if(d2){ alert('DUPLICATE ENTRY – STOPPED\n\nGate pass '+s.gp+' is already recorded in '+d2.no+' (Invoice '+(d2.inv||'-')+') by '+(d2.by||'-')+' on '+fdate(d2.date)+'.\nStock was NOT reduced again.'); return; } }
   if(!s.date) return toast('Select the sale date',true);
   if(s.date>today()) return toast('Sale date cannot be in the future',true);
   for(const l of s.lines){ const k=key(l.brand,l.sku); let mx;
@@ -2208,10 +2215,10 @@ async function saveSale(){
     else { const st=S.stock[k]; mx=st?Math.max(0,Math.min(locQty(st,s.loc),st.close-st.hold)):0; }
     if(s.type==='Client'){ const lq=locQty(S.stock[k],s.loc); if(l.qty>lq) return toast(l.sku+': only '+lq+' at '+s.loc+' - transfer stock there or change the location',true); }
     if(l.qty>mx) return toast(l.sku+': only '+mx+' available now – please adjust',true); }
-  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:s.billFrom,inv:s.inv,ref:s.inv,remarks:(s.remarks||'').trim(),by:S.user,
+  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:s.billFrom,inv:s.inv,gp:s.gp,ref:s.inv,remarks:(s.remarks||'').trim(),by:S.user,
     lines:s.lines.map(l=>({brand:l.brand,sku:l.sku,name:l.name,qty:l.qty,cost:l.cost,mrp:l.mrp,poNo:l.poNo||''}))};
   try{ busy(true,'Recording sale…'); const r=await API.call('createSale',{sale}); saleReset(); await refresh(true); S.saleTab='log'; vSale(); toast('Sale '+r.no+' recorded – stock updated'); viewSale(r.no); }
-  catch(e){ toast(e.message,true); } finally{ busy(false); }
+  catch(e){ if(/duplicate/i.test(e.message||'')){ await refresh(true); alert('DUPLICATE ENTRY – STOPPED\n\n'+String(e.message).replace(/^.*?DUPLICATE ENTRY:\s*/i,'')+'\n\nCheck the Sales Log.'); } else toast(e.message,true); } finally{ busy(false); }
 }
 function saleLog(){
   const q=(S.saleQ||'').toLowerCase(), ty=S.saleTy||'ALL', mob=document.body.classList.contains('mobile');
@@ -2223,17 +2230,17 @@ function saleLog(){
   ${!list.length?'<div class="card empty">No sales recorded yet</div>':mob?list.map(x=>`<div class="card" style="margin-bottom:10px;padding:12px;cursor:pointer" onclick="viewSale('${jq(x.no)}')">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14.5px;color:var(--navy)">${esc(x.no)}</b>${sttag(x)}</div>
      <div style="margin-top:5px">${typ(x)} <b style="font-size:12.5px">${esc(x.client||'')}</b></div>
-     <div class="muted" style="font-size:12.5px;margin-top:4px">${fdate(x.date)} · Salesperson <b style="color:var(--ink)">${esc(x.sp||'–')}</b></div><div class="muted" style="font-size:12.5px;margin-top:3px">Inv <b style="color:var(--ink)">${esc(x.inv||x.ref||'–')}</b>${x.billFrom?' · Bill '+esc(SALE_FROM[x.billFrom]):''} · From <b style="color:var(--ink)">${esc(x.loc||'–')}</b></div>
+     <div class="muted" style="font-size:12.5px;margin-top:4px">${fdate(x.date)} · Salesperson <b style="color:var(--ink)">${esc(x.sp||'–')}</b></div><div class="muted" style="font-size:12.5px;margin-top:3px">Inv <b style="color:var(--ink)">${esc(x.inv||x.ref||'–')}</b>${x.gp?' · GP <b style="color:var(--ink)">'+esc(x.gp)+'</b>':''}${x.billFrom?' · Bill '+esc(SALE_FROM[x.billFrom]):''} · From <b style="color:var(--ink)">${esc(x.loc||'–')}</b></div>
      <div style="font-size:12.5px;margin-top:4px">${x.lines.length} item${x.lines.length>1?'s':''} · <b>${nf(tq(x))}</b> qty out${x.poNo?` · ${esc(x.poNo)}`:''}</div></div>`).join('')
-    :`<div class="tscroll"><table class="t"><thead><tr><th>Sale No</th><th>Date</th><th>Bill from</th><th>Invoice No</th><th>Stock out from</th><th>Type</th><th>Client</th><th>Salesperson</th><th>Client PO</th><th class="num">Items</th><th class="num">Qty out</th><th>Recorded by</th><th>Status</th></tr></thead><tbody>
-    ${list.map(x=>`<tr style="cursor:pointer" onclick="viewSale('${jq(x.no)}')"><td class="nw"><b>${esc(x.no)}</b></td><td class="nw">${fdate(x.date)}</td><td class="nw">${esc(SALE_FROM[x.billFrom]||'–')}</td><td class="nw"><b>${esc(x.inv||x.ref||'–')}</b></td><td class="nw">${esc(x.loc||'–')}</td><td>${typ(x)}</td><td>${esc(x.client||'–')}</td><td>${esc(x.sp||'–')}</td><td class="nw">${esc(x.poNo||'–')}</td><td class="num">${x.lines.length}</td><td class="num">${nf(tq(x))}</td><td>${esc(x.by)}</td><td class="nw">${sttag(x)}</td></tr>`).join('')}</tbody></table></div>`}`;
+    :`<div class="tscroll"><table class="t"><thead><tr><th>Sale No</th><th>Date</th><th>Bill from</th><th>Invoice No</th><th>Gate Pass</th><th>Stock out from</th><th>Type</th><th>Client</th><th>Salesperson</th><th>Client PO</th><th class="num">Items</th><th class="num">Qty out</th><th>Recorded by</th><th>Status</th></tr></thead><tbody>
+    ${list.map(x=>`<tr style="cursor:pointer" onclick="viewSale('${jq(x.no)}')"><td class="nw"><b>${esc(x.no)}</b></td><td class="nw">${fdate(x.date)}</td><td class="nw">${esc(SALE_FROM[x.billFrom]||'–')}</td><td class="nw"><b>${esc(x.inv||x.ref||'–')}</b></td><td class="nw">${esc(x.gp||'–')}</td><td class="nw">${esc(x.loc||'–')}</td><td>${typ(x)}</td><td>${esc(x.client||'–')}</td><td>${esc(x.sp||'–')}</td><td class="nw">${esc(x.poNo||'–')}</td><td class="num">${x.lines.length}</td><td class="num">${nf(tq(x))}</td><td>${esc(x.by)}</td><td class="nw">${sttag(x)}</td></tr>`).join('')}</tbody></table></div>`}`;
   $('#slt').value=ty; $('#slt').addEventListener('change',e=>{ S.saleTy=e.target.value; saleLog(); });
   $('#slq').addEventListener('input',e=>{ S.saleQ=e.target.value; const p=e.target.selectionStart; saleLog(); const n=$('#slq'); n.focus(); n.setSelectionRange(p,p); });
 }
 function viewSale(no){
   const x=(S.db.sales||[]).find(s=>s.no===no); if(!x) return; const can=(S.admin||S.head)&&x.status!=='Cancelled', tq=x.lines.reduce((a,l)=>a+(+l.qty||0),0);
   modal(`${esc(x.no)} ${x.status==='Cancelled'?'<span class="tag st-cancelled">CANCELLED</span>':'<span class="tag st-received">STOCK OUT</span>'}`,
-  `<div class="kv"><div>Date<b>${fdate(x.date)}</b></div><div>Type<b>${x.type==='Client'?'Against client order':'Stock / counter sale'}</b></div><div>Client<b>${esc(x.client||'–')}</b></div><div>Salesperson<b>${esc(x.sp||'–')}</b></div><div>Bill from<b>${esc(SALE_FROM[x.billFrom]||'–')}</b></div><div>Invoice No<b>${esc(x.inv||x.ref||'–')}</b></div><div>Stock out from<b>${esc(x.loc||openLoc())}</b></div>${x.poNo?`<div>Client PO<b><a href="#" onclick="viewPO('${jq(x.poNo)}');return false">${esc(x.poNo)}</a></b></div>`:''}<div>Recorded by<b>${esc(x.by)}</b></div></div>
+  `<div class="kv"><div>Date<b>${fdate(x.date)}</b></div><div>Type<b>${x.type==='Client'?'Against client order':'Stock / counter sale'}</b></div><div>Client<b>${esc(x.client||'–')}</b></div><div>Salesperson<b>${esc(x.sp||'–')}</b></div><div>Bill from<b>${esc(SALE_FROM[x.billFrom]||'–')}</b></div><div>Invoice No<b>${esc(x.inv||x.ref||'–')}</b></div><div>Gate Pass No<b>${esc(x.gp||'–')}</b></div><div>Stock out from<b>${esc(x.loc||openLoc())}</b></div>${x.poNo?`<div>Client PO<b><a href="#" onclick="viewPO('${jq(x.poNo)}');return false">${esc(x.poNo)}</a></b></div>`:''}<div>Recorded by<b>${esc(x.by)}</b></div></div>
    ${x.remarks?`<div class="note" style="margin-bottom:12px">${esc(x.remarks)}</div>`:''}
    ${x.status==='Cancelled'?`<div class="note" style="margin-bottom:12px;background:#FBEAEA;border-color:#E7B9B9;color:var(--neg)"><b>Cancelled by ${esc(x.cancelledBy)}</b> on ${fdate(x.cancelledAt)}${x.cancelReason?' — '+esc(x.cancelReason):''} · stock returned</div>`:''}
    <div class="tscroll"><table class="t cards"><thead><tr><th></th><th>Item</th><th class="num">Qty out</th></tr></thead><tbody>${x.lines.map(l=>`<tr><td class="c-img">${imgHTML(S.idx[key(l.brand,l.sku)])}</td><td><div class="iname">${esc(l.name)}</div><span class="tag">${esc(l.brand)}</span> <span class="sku">${esc(l.sku)}</span></td><td class="num"><b>${nf(l.qty)}</b></td></tr>`).join('')}</tbody></table></div>
