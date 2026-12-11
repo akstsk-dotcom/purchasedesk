@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 13:55";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 14:15";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -2125,6 +2125,11 @@ function poTrackHTML(p){
 
 /* ---------- SALE TAB (stock out) ---------- */
 function saleInit(){ if(!S.sale) S.sale={loc:openLoc(),type:'Client',poNo:'',client:'',sp:(S.role==='warehouse'||S.admin)?'':(S.user||''),date:today(),ref:'',billFrom:'',inv:'',gp:'',remarks:'',lines:[],q:''}; }
+const INV_PFX={GHTY:'SSPL/SCR26/'}, GP_PFX_BORA='GST/BR/26-27/';
+function invPfx(s){ return INV_PFX[s.billFrom]||''; }
+function gpPfx(s){ return /boragaon/i.test(s.loc||'')?GP_PFX_BORA:''; }
+function pfxJoin(p,v){ v=String(v||'').trim().toUpperCase(); if(!v) return ''; if(p&&v.indexOf(p.toUpperCase())===0) v=v.slice(p.length).trim(); return v?p+v:''; }
+function setPfx(id,t){ const e=$('#'+id); if(e){ e.textContent=t; e.style.display=t?'':'none'; } }
 function saleReset(){ S.sale=null; saleInit(); }
 function clientPOsLying(){ const m={}; const mineOnly=(S.role==='sales'&&!S.admin&&!S.head); S.track.forEach(r=>{ if(r.wh<=0) return; if(mineOnly && !String(r.sp).split(', ').includes(S.user)) return; const o=m[r.po]||(m[r.po]={no:r.po,client:r.client,sp:r.sp,wh:0,age:0}); o.wh+=r.wh; o.age=Math.max(o.age,r.age); }); return Object.values(m).sort((a,b)=>b.age-a.age); }
 function vSale(){
@@ -2141,7 +2146,7 @@ function pickSalePO(no){
     if(rows[0]){ s.client=rows[0].client; s.sp=rows[0].sp; } }
   go('sale');
 }
-function setSaleLoc(v){ saleInit(); const s=S.sale; s.loc=v; s.lines.forEach(l=>{ if(s.type!=='Client'){ const st=S.stock[key(l.brand,l.sku)]; l.max=Math.max(0,Math.min(locQty(st,v),st.close-st.hold)); if(l.qty>l.max) l.qty=l.max; } }); s.lines=s.lines.filter(l=>l.qty>0); saleLines(); saleRes(); }
+function setSaleLoc(v){ saleInit(); const s=S.sale; s.loc=v; setPfx('s_gp_p',gpPfx(s)); { const g=$('#s_gp'); if(g) g.placeholder=gpPfx(s)?'type gate pass number only':'Gate pass no. (compulsory)'; } s.lines.forEach(l=>{ if(s.type!=='Client'){ const st=S.stock[key(l.brand,l.sku)]; l.max=Math.max(0,Math.min(locQty(st,v),st.close-st.hold)); if(l.qty>l.max) l.qty=l.max; } }); s.lines=s.lines.filter(l=>l.qty>0); saleLines(); saleRes(); }
 function setSaleBill(v){ saleInit(); S.sale.billFrom=v; saleForm(); }
 function setSaleType(t){ saleInit(); const s=S.sale; if(s.type===t) return; if(s.lines.length && !confirm('Clear the items already added?')) return; s.type=t; s.poNo=''; s.lines=[]; s.client=''; s.sp=(S.role==='warehouse'||S.admin)?'':S.user; vSale(); }
 function saleForm(){
@@ -2159,8 +2164,8 @@ function saleForm(){
        <label class="f">Salesperson *<select class="in" id="s_sp"><option value="" ${s.sp?'':'selected'}>— Select salesperson —</option>${users.map(n=>`<option ${n===s.sp?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`}
     <div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px">Bill from *</div>
     <div class="chips"><button class="chip ${s.billFrom==='GHTY'?'on':''}" onclick="setSaleBill('GHTY')">🏢 GUWAHATI (SSPL)</button><button class="chip ${s.billFrom==='JORABAT'?'on':''}" onclick="setSaleBill('JORABAT')">🏬 JORABAT (SSPL MEGHALAYA)</button></div>
-    <div class="fgrid" style="margin-top:12px"><label class="f">Sale invoice no. *<input class="in" id="s_inv" value="${esc(s.inv)}" placeholder="Tally sales invoice no." autocapitalize="characters" spellcheck="false"></label>
-      <label class="f">Gate pass no. *<input class="in" id="s_gp" value="${esc(s.gp)}" placeholder="Gate pass no. (compulsory)" autocapitalize="characters" spellcheck="false"></label>
+    <div class="fgrid" style="margin-top:12px"><label class="f">Sale invoice no. *<span style="display:flex;gap:6px;align-items:center"><b id="s_inv_p" style="white-space:nowrap;color:var(--navy,#0B2545);${invPfx(s)?'':'display:none'}">${esc(invPfx(s))}</b><input class="in" id="s_inv" style="flex:1;min-width:0" value="${esc(s.inv)}" placeholder="${invPfx(s)?'type invoice number only':'Tally sales invoice no.'}" autocapitalize="characters" spellcheck="false"></span></label>
+      <label class="f">Gate pass no. *<span style="display:flex;gap:6px;align-items:center"><b id="s_gp_p" style="white-space:nowrap;color:var(--navy,#0B2545);${gpPfx(s)?'':'display:none'}">${esc(gpPfx(s))}</b><input class="in" id="s_gp" style="flex:1;min-width:0" value="${esc(s.gp)}" placeholder="${gpPfx(s)?'type gate pass number only':'Gate pass no. (compulsory)'}" autocapitalize="characters" spellcheck="false"></span></label>
       <label class="f">Stock out from warehouse *<select class="in" id="s_loc" onchange="setSaleLoc(this.value)">${S.db.locs.map(l=>`<option ${l.name===s.loc?'selected':''}>${esc(l.name)}</option>`).join('')}</select><span class="muted" style="font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px">Stock will reduce from this location</span></label>
       <label class="f">Sale / delivery date *<input class="in" type="date" id="s_date" value="${esc(s.date)}" max="${today()}"></label>
       <label class="f" style="grid-column:span 2">Remarks<input class="in" id="s_rem" value="${esc(s.remarks)}" placeholder="optional"></label></div>
@@ -2200,14 +2205,14 @@ async function saveSale(){
   if(s.type==='Stock' && !s.sp) return toast('Select the salesperson',true);
   if(!s.lines.length) return toast('Add at least one item',true);
   if(!s.billFrom) return toast('Select Bill from (Guwahati / Jorabat)',true);
-  s.inv=(s.inv||'').trim(); if(!s.inv) return toast('Enter the sale invoice no.',true);
+  const INV=pfxJoin(invPfx(s),s.inv); if(!INV) return toast('Enter the sale invoice no.',true);
   if(!s.loc) return toast('Select the warehouse location stock goes out from',true);
-  s.gp=(s.gp||'').trim(); if(!s.gp) return toast('Enter the gate pass no. (compulsory)',true);
+  const GP=pfxJoin(gpPfx(s),s.gp); if(!GP) return toast('Enter the gate pass no. (compulsory)',true);
   { const live=(S.db.sales||[]).filter(x=>x.status!=='Cancelled'&&x.type!=='Booking');
-    const d1=live.find(x=>x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===s.inv.toUpperCase());
-    if(d1){ alert('DUPLICATE ENTRY – STOPPED\n\nInvoice '+s.inv+' ('+SALE_FROM[s.billFrom]+') is already recorded in '+d1.no+' by '+(d1.by||'-')+' on '+fdate(d1.date)+'.\nStock was NOT reduced again.'); return; }
-    const d2=live.find(x=>String(x.gp||'').trim().toUpperCase()===s.gp.toUpperCase());
-    if(d2){ alert('DUPLICATE ENTRY – STOPPED\n\nGate pass '+s.gp+' is already recorded in '+d2.no+' (Invoice '+(d2.inv||'-')+') by '+(d2.by||'-')+' on '+fdate(d2.date)+'.\nStock was NOT reduced again.'); return; } }
+    const d1=live.find(x=>x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===INV.toUpperCase());
+    if(d1){ alert('DUPLICATE ENTRY – STOPPED\n\nInvoice '+INV+' ('+SALE_FROM[s.billFrom]+') is already recorded in '+d1.no+' by '+(d1.by||'-')+' on '+fdate(d1.date)+'.\nStock was NOT reduced again.'); return; }
+    const d2=live.find(x=>String(x.gp||'').trim().toUpperCase()===GP.toUpperCase());
+    if(d2){ alert('DUPLICATE ENTRY – STOPPED\n\nGate pass '+GP+' is already recorded in '+d2.no+' (Invoice '+(d2.inv||'-')+') by '+(d2.by||'-')+' on '+fdate(d2.date)+'.\nStock was NOT reduced again.'); return; } }
   if(!s.date) return toast('Select the sale date',true);
   if(s.date>today()) return toast('Sale date cannot be in the future',true);
   for(const l of s.lines){ const k=key(l.brand,l.sku); let mx;
@@ -2215,7 +2220,7 @@ async function saveSale(){
     else { const st=S.stock[k]; mx=st?Math.max(0,Math.min(locQty(st,s.loc),st.close-st.hold)):0; }
     if(s.type==='Client'){ const lq=locQty(S.stock[k],s.loc); if(l.qty>lq) return toast(l.sku+': only '+lq+' at '+s.loc+' - transfer stock there or change the location',true); }
     if(l.qty>mx) return toast(l.sku+': only '+mx+' available now – please adjust',true); }
-  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:s.billFrom,inv:s.inv,gp:s.gp,ref:s.inv,remarks:(s.remarks||'').trim(),by:S.user,
+  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:s.billFrom,inv:INV,gp:GP,ref:INV,remarks:(s.remarks||'').trim(),by:S.user,
     lines:s.lines.map(l=>({brand:l.brand,sku:l.sku,name:l.name,qty:l.qty,cost:l.cost,mrp:l.mrp,poNo:l.poNo||''}))};
   try{ busy(true,'Recording sale…'); const r=await API.call('createSale',{sale}); saleReset(); await refresh(true); S.saleTab='log'; vSale(); toast('Sale '+r.no+' recorded – stock updated'); viewSale(r.no); }
   catch(e){ if(/duplicate/i.test(e.message||'')){ await refresh(true); alert('DUPLICATE ENTRY – STOPPED\n\n'+String(e.message).replace(/^.*?DUPLICATE ENTRY:\s*/i,'')+'\n\nCheck the Sales Log.'); } else toast(e.message,true); } finally{ busy(false); }
