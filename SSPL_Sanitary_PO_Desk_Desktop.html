@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 17:05";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 17:30";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -2500,6 +2500,74 @@ applyView();
   render();
 })();
 </script>
+<!-- ===== UI2: slim header + avatar menu, grouped sidebar, colour rules, sticky tables · App designed by Ankit ===== -->
+<style id="ui2css">
+body:not(.mobile) #app>.userbar{display:none!important}
+.brand-marks img{height:44px!important}
+body:not(.mobile) .brand-head{padding-bottom:4px!important}
+#uav{display:none;align-items:center;gap:8px;background:#fff;border:1px solid var(--line,#dcdfe6);border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink,#12233A);box-shadow:0 2px 8px rgba(16,16,24,.08);flex:none}
+body:not(.mobile) #uav.on{display:flex}
+#uav .uai{width:30px;height:30px;border-radius:50%;background:var(--gold,#C9A227);color:var(--navy,#0B2545);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+#uav i{font-style:normal;font-size:10px;color:var(--muted,#6B7684)}
+#uamenu{position:fixed;z-index:300;display:none;min-width:250px;background:#fff;border:1px solid var(--line,#dcdfe6);border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(16,16,24,.22);font-size:13px;color:var(--ink,#12233A)}
+#uamenu.open{display:block}
+#uamenu>div:first-child{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line,#eee);display:flex;gap:6px;align-items:center;flex-wrap:wrap;white-space:normal}
+#uamenu b{color:var(--ink,#12233A)}
+#uamenu .ub-actions{flex-direction:column;align-items:stretch;gap:6px}
+#uamenu .ub-actions button{color:var(--ink,#12233A);border:1px solid var(--line,#dcdfe6);background:#fff;border-radius:10px;padding:8px 12px;text-align:left;font-weight:600}
+#uamenu .ub-actions button:hover{background:#f3f5f9}
+#uamenu .pill.live{background:#DDF3E6;color:#0B9043}
+#uamenu .pill.admin{background:var(--navy,#0B2545);color:#fff}
+body:not(.mobile) #app{display:grid;grid-template-columns:206px minmax(0,1fr);column-gap:18px;align-items:start}
+body:not(.mobile) #app>header.brand-head,body:not(.mobile) #app>.offline{grid-column:1/-1}
+body:not(.mobile) #app>header.brand-head{grid-row:1}
+body:not(.mobile) #app>.offline{grid-row:2}
+body:not(.mobile) #app>nav.tabs{grid-column:1;grid-row:3/span 3;flex-direction:column;gap:2px;margin-left:22px;position:sticky;top:12px;align-self:start;background:#fff;border:1px solid var(--line,#dcdfe6);border-radius:18px;padding:10px;overflow:hidden auto;max-height:calc(100vh - 24px);box-shadow:0 4px 16px rgba(16,16,24,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
+body:not(.mobile) #app>#backbar{grid-column:2;grid-row:3}
+body:not(.mobile) #app>main{grid-column:2;grid-row:4;margin:0;max-width:none;width:100%;padding:10px 22px 90px 0;min-width:0}
+body:not(.mobile) #app>.foot{grid-column:2;grid-row:5}
+body:not(.mobile) .tabs .tab{width:100%;justify-content:flex-start;border-radius:11px;padding:9px 12px;font-size:13.5px}
+body:not(.mobile) .tabs .tab.on{background:var(--blk,#0E0E10);color:#fff;box-shadow:inset 3px 0 0 var(--gold,#C9A227)}
+body:not(.mobile) .tabs .tab:hover:not(.on){background:#f1f3f8}
+.tabs .tg{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted,#6B7684);padding:11px 12px 3px;font-weight:800}
+.btn.gold.sm{background:var(--navy,#0B2545)!important;color:#fff!important}
+.btn.gold.sm:hover{filter:brightness(1.25)}
+body:not(.mobile) .tscroll{max-height:calc(100vh - 130px)}
+table.t tbody tr:hover td{background:#EEF3FB!important}
+table.t tbody tr:has(.st-cancelled,.st-rejected) td:first-child{box-shadow:inset 3px 0 0 #D64545}
+table.t tbody tr:has(.st-received,.st-approved) td:first-child{box-shadow:inset 3px 0 0 #1E9E5A}
+table.t tbody tr:has(.st-pending,.st-partial,.st-open) td:first-child{box-shadow:inset 3px 0 0 #C9A227}
+@media print{#uav,#uamenu{display:none!important}}
+</style>
+<script id="ui2js">
+(function(){
+  var ub=document.getElementById('userbar'), hd=document.querySelector('header.brand-head .brand-marks'), nav=document.getElementById('tabs');
+  if(ub&&hd){
+    var av=document.createElement('button'); av.id='uav'; av.type='button'; av.setAttribute('aria-label','Account menu'); av.innerHTML='<span class="uai">A</span><span class="uan"></span><i>&#9660;</i>';
+    var menu=document.createElement('div'); menu.id='uamenu'; document.body.appendChild(menu);
+    var imgs=hd.querySelectorAll('img'); hd.insertBefore(av,imgs[imgs.length-1]||null);
+    var first=ub.children[0], acts=ub.children[1], placed='';
+    function mob(){ return document.body.classList.contains('mobile'); }
+    function sync(){ var m=mob(), want=m?'bar':'menu';
+      if(placed!==want){ if(m){ ub.appendChild(first); ub.appendChild(acts); } else { menu.appendChild(first); menu.appendChild(acts); } placed=want; }
+      [].slice.call(acts.querySelectorAll('button')).forEach(function(b){ var t=b.textContent.trim(); if(!m&&t==='\u27F3'){ b.textContent='\u27F3  Refresh data'; b.setAttribute('data-rf','1'); } else if(m&&b.getAttribute('data-rf')){ b.textContent='\u27F3'; b.removeAttribute('data-rf'); } });
+      var nm=(document.getElementById('ubName')||{}).textContent||''; nm=nm.trim();
+      av.querySelector('.uai').textContent=(nm.charAt(0)||'A').toUpperCase(); av.querySelector('.uan').textContent=nm.length>14?nm.slice(0,13)+'…':nm;
+      av.classList.toggle('on',!m&&!ub.classList.contains('hide')); if(m||ub.classList.contains('hide')) menu.classList.remove('open'); }
+    av.addEventListener('click',function(e){ e.stopPropagation(); var r=av.getBoundingClientRect(); menu.style.top=(r.bottom+8)+'px'; menu.style.right=Math.max(8,innerWidth-r.right)+'px'; menu.classList.toggle('open'); });
+    document.addEventListener('click',function(e){ if(menu.classList.contains('open')&&!menu.contains(e.target)) menu.classList.remove('open'); });
+    sync(); setInterval(sync,500); addEventListener('resize',sync);
+  }
+  if(nav){
+    var GR={stock:'Orders',newpo:'Orders',pos:'Orders',grn:'Warehouse',sale:'Warehouse',transfer:'Warehouse',claims:'More',report:'More',incentive:'More'};
+    function lab(){ if(document.body.classList.contains('mobile')||nav.querySelector('.tg')) return; var last='';
+      [].slice.call(nav.querySelectorAll('.tab')).forEach(function(b){ var m=/go\('(\w+)'\)/.exec(b.getAttribute('onclick')||''); if(!m) return; var g=GR[m[1]]||'';
+        if(g&&g!==last){ var d=document.createElement('div'); d.className='tg'; d.textContent=g; nav.insertBefore(d,b); } last=g||last; }); }
+    new MutationObserver(lab).observe(nav,{childList:true}); lab();
+  }
+})();
+</script>
+
 <!-- ===== Festive header (balloons + creepers) and Santa buddy · App designed by Ankit ===== -->
 <style id="festcss">
 #deco{position:absolute;left:0;right:0;top:0;height:40px;overflow:hidden;pointer-events:none;z-index:3}
