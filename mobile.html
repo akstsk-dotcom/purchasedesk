@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 14:15";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 16:10";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -2649,5 +2649,162 @@ applyView();
   render();
 })();
 </script>
+<!-- ===== Festive header (balloons + creepers) and Santa buddy · App designed by Ankit ===== -->
+<style id="festcss">
+#deco{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:3;border-radius:inherit}
+@keyframes bfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes bjump{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(0) scale(1.08,.9)}55%{transform:translateY(-26px) scale(.95,1.08)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+@keyframes bwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
+@keyframes bcheer{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+#deco .vn{position:absolute;top:-2px;width:26px;transform-origin:50% 0;animation:vsway 5s ease-in-out infinite;opacity:.9}
+#deco .vn svg{display:block;width:100%;height:auto;overflow:visible}
+#deco .bl{position:absolute;bottom:-60px;width:24px;animation:brise linear infinite;opacity:0;will-change:transform}
+#deco .bl svg{display:block;width:100%;height:auto;overflow:visible;animation:bsway 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes vsway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes brise{0%{transform:translateY(0);opacity:0}8%{opacity:.95}85%{opacity:.95}100%{transform:translateY(var(--rise,-140px));opacity:0}}
+@keyframes bsway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+#santa{position:fixed;right:10px;bottom:10px;z-index:80;display:none;align-items:flex-end;gap:4px;flex-direction:row-reverse;pointer-events:none;max-width:calc(100vw - 20px)}
+#santa.on{display:flex}
+#santa .sno{position:relative;pointer-events:auto;cursor:pointer;width:96px;flex:none;animation:bfloat 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#santa svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px #0003);overflow:visible}
+#santa .snx{position:absolute;top:-4px;left:-4px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line,#dcdfe6);background:#fff;color:var(--muted,#6B7684);font-size:12px;line-height:18px;text-align:center;opacity:0;transition:.2s;cursor:pointer;padding:0}
+#santa .sno:hover .snx{opacity:1}
+#santa .snb{pointer-events:auto;max-width:250px;margin-bottom:52px;background:#fff;color:var(--ink,#12233A);border:1px solid var(--line,#dcdfe6);border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13px;font-weight:600;line-height:1.38;box-shadow:0 10px 28px #0004;opacity:0;transform:translateY(8px) scale(.92);transition:.25s;transform-origin:right bottom;display:none}
+#santa .snb.on{display:block;opacity:1;transform:none}
+#santa .snb small{display:block;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--gold,#C9A227);margin-bottom:3px;font-weight:800}
+#santa .snb button{margin-top:8px;border:0;border-radius:999px;padding:5px 12px;background:var(--navy,#0B2545);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+#santa .sarm{transform-box:fill-box;transform-origin:50% 10%}
+#santa.wave .sarmR{animation:bwave .45s ease-in-out 6}
+#santa.jump .sno{animation:bjump .7s ease-out}
+#santa.jump .sarmR,#santa.jump .sarmL{animation:bcheer .3s ease-in-out 5}
+#fxl{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+#fxl .cf{position:absolute;width:8px;height:13px;border-radius:2px;animation:fxb 1.9s cubic-bezier(.15,.7,.3,1) forwards}
+#fxl .fl{position:absolute;top:-14px;color:#fff;text-shadow:0 0 4px #7dd3fc;animation:fxs linear forwards}
+#fxl .bb2{position:absolute;bottom:-90px;width:44px;animation:fxr ease-in forwards}
+@keyframes fxb{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@keyframes fxs{to{transform:translate(var(--sx),108vh) rotate(300deg)}}
+@keyframes fxr{to{transform:translateY(-118vh) translateX(var(--sx))}}
+@media(max-width:700px){#santa{bottom:84px}#santa .sno{width:76px}#santa .snb{max-width:200px;margin-bottom:38px}#deco .vn{width:26px}#deco .bl{width:22px}}
+@media(prefers-reduced-motion:reduce){#deco .vn,#deco .bl,#deco .bl svg,#santa .sno{animation:none}#deco .bl{opacity:.9;bottom:6px}}
+body.mobile #santa{bottom:84px}body.mobile #santa .sno{width:76px}body.mobile #santa .snb{max-width:200px;margin-bottom:38px}
+@media print{#deco,#santa,#fxl{display:none!important}}
+</style>
+<div id="santa" aria-label="Santa buddy"><div class="sno" id="santab" title="Click me!"><button class="snx" id="santax" type="button" aria-label="Hide Santa">&times;</button>
+<svg viewBox="0 0 120 150" aria-hidden="true">
+<ellipse cx="60" cy="144" rx="30" ry="5" fill="#0002"/>
+<g class="sarm sarmL"><path d="M34 100 Q18 108 16 124" stroke="#d62d3a" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="16" cy="125" r="5.5" fill="#f6d2ad"/></g>
+<g class="sarm sarmR"><path d="M86 100 Q102 96 106 80" stroke="#d62d3a" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="106" cy="79" r="5.5" fill="#f6d2ad"/></g>
+<path d="M30 140 Q30 96 60 96 Q90 96 90 140 Z" fill="#d62d3a"/>
+<rect x="30" y="118" width="60" height="9" fill="#2b2f3a"/><rect x="53" y="116" width="14" height="13" rx="2" fill="#ffc83d"/><rect x="57" y="120" width="6" height="5" fill="#2b2f3a"/>
+<path d="M54 98 L60 130 L66 98" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>
+<circle cx="60" cy="58" r="32" fill="#f6d2ad"/>
+<circle cx="42" cy="68" r="5" fill="#ff8f98" opacity=".6"/><circle cx="78" cy="68" r="5" fill="#ff8f98" opacity=".6"/>
+<circle cx="48" cy="55" r="4" fill="#22252f"/><circle cx="49.4" cy="53.6" r="1.3" fill="#fff"/>
+<circle cx="72" cy="55" r="4" fill="#22252f"/><circle cx="73.4" cy="53.6" r="1.3" fill="#fff"/>
+<path d="M40 47 Q48 42 55 46 M65 46 Q72 42 80 47" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="60" cy="64" r="5" fill="#f1a98e"/>
+<path d="M26 62 Q24 100 60 112 Q96 100 94 62 Q86 82 60 84 Q34 82 26 62Z" fill="#fff"/>
+<path d="M46 78 Q60 90 74 78 Q60 84 46 78Z" fill="#c8454c"/>
+<path d="M46 78 Q60 92 74 78 Q74 86 60 88 Q46 86 46 78Z" fill="#fff" opacity=".0"/>
+<path d="M24 44 Q30 8 62 10 Q94 12 96 44 Q60 30 24 44Z" fill="#d62d3a"/>
+<path d="M20 44 Q60 28 100 44 Q102 54 96 54 Q60 40 24 54 Q18 54 20 44Z" fill="#fff"/>
+<circle cx="64" cy="8" r="8" fill="#fff"/>
+</svg></div>
+<div class="snb" id="santasb" role="status"></div></div>
+<div id="fxl" aria-hidden="true"></div>
+<script id="festjs">
+(function(APP){
+  var COL=['#ef4444','#f59e0b','#22c55e','#3b82f6','#ec4899','#a855f7','#14b8a6','#facc15'];
+  function balloon(c){return '<svg viewBox="0 0 40 74"><path d="M20 3C9 3 3 12 3 22c0 12 9 21 17 24 8-3 17-12 17-24C37 12 31 3 20 3Z" fill="'+c+'"/><path d="M11 12c2-4 6-6 9-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".55"/><path d="M17 46h6l-3 5Z" fill="'+c+'"/><path d="M20 51c-4 6 4 10 0 16s4 5 0 7" stroke="#8b93a5" stroke-width="1.2" fill="none"/></svg>';}
+  function vine(len,seed){
+    var W=34,pts=[],i,svg='',y=0,x=17,leaves='';
+    var d='M17 0';
+    for(i=1;i<=len/9;i++){var nx=17+Math.sin(i*1.3+seed)*7,ny=i*9;d+=' Q'+(17+Math.sin(i*1.3+seed-.7)*10)+' '+(ny-4.5)+' '+nx+' '+ny;
+      var side=(i%2?1:-1),lx=nx,ly=ny;
+      leaves+='<path d="M'+lx+' '+ly+' q'+(side*11)+' -6 '+(side*13)+' 3 q'+(side*-6)+' 7 '+(side*-13)+' -3Z" fill="'+(i%3?'#2f9e44':'#4caf50')+'" transform="rotate('+(side*14)+' '+lx+' '+ly+')"/>';
+      if(i%4===0) leaves+='<circle cx="'+(nx+side*3)+'" cy="'+(ny+5)+'" r="3.2" fill="'+(i%8?'#ff6fa3':'#ffd43b')+'"/><circle cx="'+(nx+side*3)+'" cy="'+(ny+5)+'" r="1.2" fill="#fff"/>';
+    }
+    return '<svg viewBox="0 0 '+W+' '+(len+10)+'"><path d="'+d+'" stroke="#1f7a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+leaves+'</svg>';
+  }
+  function buildDeco(){
+    var h=document.querySelector('header.brand-head'); if(!h||document.getElementById('deco')) return;
+    if(getComputedStyle(h).position==='static') h.style.position='relative';
+    var d=document.createElement('div'); d.id='deco'; d.setAttribute('aria-hidden','true'); var html='';
+    [[1,30],[9,38],[22,27],[35,33],[49,27],[62,36],[75,27],[87,34],[97,30]].forEach(function(v,i){
+      html+='<div class="vn" style="left:'+v[0]+'%;animation-delay:-'+(i*.7)+'s;animation-duration:'+(4.4+i%3*.9)+'s">'+vine(v[1],i*1.7)+'</div>'; });
+    for(var k=0;k<8;k++){ var c=COL[k%COL.length], l=6+k*12+(k%2?3:-2), du=9+k%4*2.6, de=-(k*1.9);
+      html+='<div class="bl" style="left:'+l+'%;--rise:-'+(h.offsetHeight+90)+'px;animation-duration:'+du+'s;animation-delay:'+de+'s">'+balloon(c)+'</div>'; }
+    d.innerHTML=html; h.insertBefore(d,h.firstChild);
+  }
+  buildDeco(); addEventListener('load',buildDeco);
+  addEventListener('resize',function(){var h=document.querySelector('header.brand-head');if(!h)return;document.querySelectorAll('#deco .bl').forEach(function(b){b.style.setProperty('--rise','-'+(h.offsetHeight+90)+'px')});});
+
+  /* ---------- Santa buddy ---------- */
+  var S=document.getElementById('santa'), B=document.getElementById('santab'), SB=document.getElementById('santasb'), FX=document.getElementById('fxl'), hidden=false, hideT;
+  try{ hidden=sessionStorage.getItem('santaHide')==='1'; }catch(e){}
+  function loggedIn(){ var a=document.getElementById('userbar'); return !!a && !a.classList.contains('hide'); }
+  function sync(){ S.classList.toggle('on', loggedIn() && !hidden); }
+  setInterval(sync,1200); sync();
+  document.getElementById('santax').addEventListener('click',function(e){e.stopPropagation();hidden=true;try{sessionStorage.setItem('santaHide','1')}catch(x){} sync();});
+  var STATIC=[
+   ['The 12 Days of Stock','Count just 12 items a day for 12 days (one brand at a time). By then every rack is verified, and nobody had to stop work for a big stock count.'],
+   ['Reindeer roles','Give each person a reindeer role for the day: Rudolph = urgent client orders, Dasher = dispatch, Prancer = GRN, Blitzen = claims. Everyone knows what they own.'],
+   ['Santa\'s sack rule','Nothing leaves the sack without a tag: invoice no. + gate pass no. + salesperson on every parcel. Duplicates cannot happen.'],
+   ['Chimney check','Before closing the day, one person walks the warehouse and matches 5 random parcels with the app. Any mismatch is fixed before the lights go off.'],
+   ['Naughty-list meeting','Every Monday, 5 minutes on only the 3 oldest lying client orders. No blame - just who calls which client today.'],
+   ['Gift-wrapped photo','Take the photo while unpacking the carton and attach it to the item the same day. A gift is easiest to wrap when it is fresh.'],
+   ['Elf of the week','Pick one elf (staff) every Friday who saved the most time: fastest GRN, cleanest stock out, zero duplicates. Put the name on the team group.'],
+   ['Wish-list Wednesday','Anyone can add one wish for the app. If it is useful, Ankit builds it and the wisher gets named in the release.'],
+   ['Sleigh-bell sale tip','Enter the sale value (excl GST) on every stock sale. Bells ring for incentive only when the value is there.'],
+   ['Year-end clean sweep','Before 31 Dec: close old POs, finish pending GRNs, clear lying stock. January should start with a clean slate.']
+  ];
+  function nz(n){return (+n||0).toLocaleString('en-IN');}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function dyn(){ var o=[]; try{
+    var db=APP.db||{}, st=APP.stock||{}, items=db.items||[];
+    if((APP.admin||APP.head)&&db.pos){ var pn=db.pos.filter(function(p){return p.status==='Pending'}).length; if(pn) o.push(['Santa\'s approval list', pn+' PO'+(pn>1?'s are':' is')+' waiting for approval. A waiting PO is a waiting client - approve or reject before lunch.']); }
+    if(typeof clientPOsLying==='function'){ var L=clientPOsLying(); if(L.length){ var w=L[0]; o.push(['Parked sleigh alert','Client order '+w.no+' ('+(w.client||'client')+') has '+nz(w.wh)+' pcs lying for '+w.age+' day'+(w.age==1?'':'s')+'. Call them today - the sleigh is parked and the reindeer are hungry.']); } }
+    var ks=Object.keys(st), inStock=ks.filter(function(k){return st[k]&&st[k].close>0});
+    if(inStock.length){ var tot=inStock.reduce(function(a,k){return a+st[k].close},0); o.push(['Sleigh load today','Santa is carrying '+nz(tot)+' pieces across '+nz(inStock.length)+' items in stock. Which brand will you unload first?']); }
+    if(inStock.length){ var k=pick(inStock), it=APP.idx&&APP.idx[k]; if(it) o.push(['Santa\'s gift pick of the day','Push '+it.name+' ('+it.brand+' '+it.sku+') - '+nz(st[k].close)+' pcs sitting in stock. Offer it to one client before the day ends.']); }
+    var noimg=items.filter(function(i){var s=st[i.brand+'|'+i.sku]||st[(typeof key==='function')?key(i.brand,i.sku):''];return !i.img&&s&&s.close>0}).length;
+    if(noimg) o.push(['Photo gifts needed',nz(noimg)+' item'+(noimg>1?'s':'')+' in stock '+(noimg>1?'have':'has')+' no photo. Add 3 photos today - the PDF with images and PO prints get better for everyone.']);
+    var zeroSold=0; if(db.sales){ var sold={}; db.sales.filter(function(x){return x.status!=='Cancelled'}).forEach(function(x){(x.lines||[]).forEach(function(l){sold[l.brand+'|'+l.sku]=1})}); Object.keys(sold).forEach(function(k2){var s2=st[(typeof key==='function')?key.apply(null,k2.split('|')):k2]; if(s2&&s2.close<=0) zeroSold++;}); }
+    if(zeroSold) o.push(['Naughty list: sold out',zeroSold+' item'+(zeroSold>1?'s that have':' that has')+' sold before '+(zeroSold>1?'are':'is')+' now at zero. Raise a PO before the next client asks - nice list starts with full racks.']);
+    if(db.sales){ var td=new Date().toISOString().slice(0,10), n=db.sales.filter(function(x){return x.date===td&&x.status!=='Cancelled'&&x.type!=='Booking'}).length; o.push(['Ho-Ho tally',n?(n+' stock out'+(n>1?'s':'')+' recorded today. Keep the gate pass + invoice numbers clean and the sleigh runs smooth.'):'No stock out recorded yet today. If material left the gate, record it now with its gate pass no.']); }
+  }catch(e){} return o; }
+  var queue=[];
+  function nextIdea(){ if(!queue.length){ queue=dyn().concat(STATIC.slice().sort(function(){return Math.random()-.5})).sort(function(){return Math.random()-.4}); }
+    return queue.shift(); }
+  
+  function hr(){return new Date().getHours();}
+  function greet(){ var h=hr(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; }
+  function showBubble(html,ms){ SB.innerHTML=html; SB.classList.add('on'); clearTimeout(hideT); hideT=setTimeout(function(){SB.classList.remove('on')},ms||14000); }
+  function idea(){ var it=nextIdea(); showBubble('<small>Ho Ho Ho! '+it[0]+'</small>'+it[1]+'<br><button type="button" id="santanext">Next idea &#10140;</button>',20000);
+    var nb=document.getElementById('santanext'); if(nb) nb.onclick=function(e){e.stopPropagation();pop(false);idea();}; }
+  function R(a,b){return a+Math.random()*(b-a);}
+  function confetti(n,ox,oy){ for(var i=0;i<n;i++){ var c=document.createElement('i'); c.className='cf'; var a=R(-Math.PI,0), v=R(120,380);
+      c.style.cssText='left:'+ox+'px;top:'+oy+'px;background:'+COL[i%COL.length]+';--dx:'+(Math.cos(a)*v)+'px;--dy:'+(Math.sin(a)*v+R(40,260))+'px;animation-delay:'+R(0,.15)+'s';
+      FX.appendChild(c); setTimeout(function(el){return function(){el.remove()}}(c),2300);} }
+  function snow(n){ for(var i=0;i<n;i++){ var f=document.createElement('i'); f.className='fl'; f.textContent=['❄','❅','•'][i%3];
+      f.style.cssText='left:'+R(0,100)+'vw;font-size:'+R(10,22)+'px;--sx:'+R(-60,60)+'px;animation-duration:'+R(3.5,6.5)+'s;animation-delay:'+R(0,2.5)+'s;font-style:normal';
+      FX.appendChild(f); setTimeout(function(el){return function(){el.remove()}}(f),9500);} }
+  function bigBalloons(n){ for(var i=0;i<n;i++){ var b=document.createElement('div'); b.className='bb2'; b.innerHTML=balloon(COL[i%COL.length]);
+      b.style.cssText='left:'+R(3,92)+'vw;--sx:'+R(-50,50)+'px;animation-duration:'+R(3.2,5.4)+'s;animation-delay:'+R(0,1.2)+'s';
+      FX.appendChild(b); setTimeout(function(el){return function(){el.remove()}}(b),7200);} }
+  function pop(full){ var r=B.getBoundingClientRect(); confetti(full?70:24,r.left+r.width/2,r.top+30);
+    if(full){ snow(34); bigBalloons(9); } }
+  var clicks=0;
+  B.addEventListener('click',function(e){ if(e.target.id==='santax') return; clicks++;
+    S.classList.remove('jump','wave'); void S.offsetWidth; S.classList.add('jump','wave'); setTimeout(function(){S.classList.remove('jump','wave')},2800);
+    pop(true);
+    if(clicks===1){ showBubble('<small>Ho Ho Ho!</small>'+greet()+'! Merry celebration time! Here is an idea for the stock desk...',2200); setTimeout(idea,1800); }
+    else idea();
+  });
+  /* gentle periodic wave so Santa feels alive */
+  setInterval(function(){ if(S.classList.contains('on')&&!SB.classList.contains('on')){ S.classList.add('wave'); setTimeout(function(){S.classList.remove('wave')},2800);} },30000);
+})(typeof S!=='undefined'?S:null);
+</script>
+
 </body>
 </html>
