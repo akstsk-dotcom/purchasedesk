@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 16:40";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 11-Dec 17:05";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 </head>
@@ -2681,6 +2681,25 @@ applyView();
 @keyframes bstep{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes bhop{0%{transform:translateY(0) scale(1.06,.92)}35%{transform:translateY(-70px) rotate(-8deg) scale(.96,1.06)}60%{transform:translateY(-70px) rotate(8deg)}100%{transform:translateY(0) scale(1)}}
 #santa.jump .sarmR,#santa.jump .sarmL{animation:bcheer .3s ease-in-out 5}
+#santa .snm{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line,#dcdfe6);background:#fff;font-size:11px;line-height:18px;text-align:center;opacity:0;transition:.2s;cursor:pointer;padding:0}
+#santa .sno:hover .snm{opacity:1}
+#santa .wch{position:absolute;bottom:100%;right:0;width:max-content;max-width:230px;margin-bottom:-2px;background:#0B2545;color:#fff;border-radius:10px 10px 4px 10px;padding:4px 9px;font-size:11px;font-weight:700;line-height:1.3;box-shadow:0 4px 12px #0003;pointer-events:none;white-space:normal}
+#santa.fr .wch{right:auto;left:0;border-radius:10px 10px 10px 4px}
+#santa .wch.ok{background:#15803d}
+#santa:has(.snb.on) .wch{display:none!important}
+#santa.gold svg.sv{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.12) drop-shadow(0 0 8px #facc15)}
+.race{margin-bottom:16px;background:linear-gradient(180deg,#f3f8ff,#fff 60%);overflow:hidden}
+.race .rt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.race .rl{display:grid;grid-template-columns:104px 1fr 64px;align-items:center;gap:8px;margin-top:6px}
+.race .rn{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race .rlane{position:relative;height:34px;border-bottom:2px dashed #b6c4d8;background:repeating-linear-gradient(90deg,transparent 0 38px,#e6eef9 38px 40px);border-radius:6px}
+.race .rr{position:absolute;bottom:0;left:calc((100% - 74px)*var(--p,0));transition:left 1.6s cubic-bezier(.2,.8,.25,1);will-change:left}
+.race .rr svg{display:block;animation:rrun .5s ease-in-out infinite}
+.race .rflag{position:absolute;right:2px;bottom:2px;font-size:18px}
+.race .rq{font-size:12px;font-weight:800;text-align:right}
+@keyframes rrun{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+body.mobile .race .rl{grid-template-columns:74px 1fr 52px}
+@media(prefers-reduced-motion:reduce){.race .rr{transition:none}.race .rr svg{animation:none}}
 #fxl{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
 #fxl .cf{position:absolute;width:8px;height:13px;border-radius:2px;animation:fxb 1.9s cubic-bezier(.15,.7,.3,1) forwards}
 #fxl .fl{position:absolute;top:-14px;color:#fff;text-shadow:0 0 4px #7dd3fc;animation:fxs linear forwards}
@@ -2691,9 +2710,9 @@ applyView();
 @media(max-width:700px){#santa{bottom:84px;width:76px}#santa .sno{width:76px}#santa .snb{max-width:200px}}
 @media(prefers-reduced-motion:reduce){#deco .tw,#deco .bz,#santa .sno{animation:none!important}}
 body.mobile #santa{bottom:84px;width:76px}body.mobile #santa .sno{width:76px}body.mobile #santa .snb{max-width:200px}
-@media print{#deco,#santa,#fxl{display:none!important}}
+@media print{#deco,#santa,#fxl,.race{display:none!important}}
 </style>
-<div id="santa" aria-label="Santa buddy"><div class="sno" id="santab" title="Click me!"><button class="snx" id="santax" type="button" aria-label="Hide Santa">&times;</button>
+<div id="santa" aria-label="Santa buddy"><div class="sno" id="santab" title="Click me!"><button class="snm" id="santam" type="button" aria-label="Sound on/off" title="Sound on/off">&#128276;</button><button class="snx" id="santax" type="button" aria-label="Hide Santa">&times;</button>
 <svg class="sv" viewBox="0 0 120 150" aria-hidden="true">
 <ellipse cx="60" cy="144" rx="30" ry="5" fill="#0002"/>
 <g class="sarm sarmL"><path d="M34 100 Q18 108 16 124" stroke="#d62d3a" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="16" cy="125" r="5.5" fill="#f6d2ad"/></g>
@@ -2774,7 +2793,8 @@ body.mobile #santa{bottom:84px;width:76px}body.mobile #santa .sno{width:76px}bod
     if(db.sales){ var td=new Date().toISOString().slice(0,10), n=db.sales.filter(function(x){return x.date===td&&x.status!=='Cancelled'&&x.type!=='Booking'}).length; o.push(['Ho-Ho tally',n?(n+' stock out'+(n>1?'s':'')+' recorded today. Keep the gate pass + invoice numbers clean and the sleigh runs smooth.'):'No stock out recorded yet today. If material left the gate, record it now with its gate pass no.']); }
   }catch(e){} return o; }
   var queue=[];
-  function nextIdea(){ if(!queue.length){ queue=dyn().concat(STATIC.slice().sort(function(){return Math.random()-.5})).sort(function(){return Math.random()-.4}); }
+  function nextIdea(){ if(WISH&&!WISH.done&&!WISH.shown){ WISH.shown=1; return ['Your wish for today',WISH.text+'. Do it and I will throw a party. Streak: '+streakN()+' day'+(streakN()===1?'':'s')+'.']; }
+    if(!queue.length){ queue=dyn().concat(STATIC.slice().sort(function(){return Math.random()-.5})).sort(function(){return Math.random()-.4}); }
     return queue.shift(); }
   
   function hr(){return new Date().getHours();}
@@ -2801,6 +2821,80 @@ body.mobile #santa{bottom:84px;width:76px}body.mobile #santa .sno{width:76px}bod
     if(clicks===1){ showBubble('<small>Ho Ho Ho!</small>'+greet()+'! Merry celebration time! Here is an idea for the stock desk...',2200); setTimeout(idea,1800); }
     else idea();
   });
+
+  /* ---------- sound: sleigh-bell jingle on clean save, growl on duplicate ---------- */
+  var AC=null, mute=false; try{ mute=localStorage.getItem('santaMute')==='1'; }catch(e){}
+  var MB=document.getElementById('santam'); function mbl(){ MB.innerHTML=mute?'&#128277;':'&#128276;'; } mbl();
+  MB.addEventListener('click',function(e){ e.stopPropagation(); mute=!mute; try{localStorage.setItem('santaMute',mute?'1':'0')}catch(x){} mbl(); if(!mute) jingle(); });
+  function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} return AC; }
+  function tone(f,t0,dur,vol,type){ var c=ac(); if(!c) return; var o=c.createOscillator(), g=c.createGain(), t=c.currentTime+t0; o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.05); }
+  function jingle(){ if(mute) return; [1568,1976,2349,1976,2637].forEach(function(f,i){ var d=[0,.09,.18,.3,.42][i]; tone(f,d,.55,.1); tone(f*2.01,d,.3,.035); }); }
+  function fanfare(){ if(mute) return; [1047,1319,1568,2093,1568,2093,2637].forEach(function(f,i){ tone(f,i*.11,.5,.11); tone(f*2.01,i*.11,.25,.035); }); }
+  function naughty(){ if(mute) return; tone(220,0,.22,.14,'sawtooth'); tone(165,.2,.4,.14,'sawtooth'); }
+  function cheer(msg){ if(!S.classList.contains('on')) return; S.classList.add('hop'); setTimeout(function(){S.classList.remove('hop')},1000); pop(false); showBubble('<small>Ho Ho Ho!</small>'+msg,3800); }
+  function scold(){ if(!S.classList.contains('on')) return; showBubble('<small>Naughty list!</small>Duplicate stopped - nothing was recorded twice. Check the Sales Log.',5000); }
+  var _toast=window.toast;
+  if(typeof _toast==='function') window.toast=function(m,e){ var r=_toast.apply(this,arguments); try{ m=String(m||'');
+    if(!e&&/^Sale .* recorded/.test(m)){ jingle(); cheer('Sale recorded with invoice + gate pass. Jingle bells!'); }
+    else if(!e&&/^GRN .* saved/.test(m)){ jingle(); cheer('GRN saved - another gift unpacked!'); }
+    else if(/duplicate/i.test(m)){ naughty(); scold(); } }catch(x){} return r; };
+  var _alert=window.alert; window.alert=function(m){ try{ if(/DUPLICATE ENTRY/.test(String(m))){ naughty(); scold(); } }catch(x){} return _alert.apply(window,arguments); };
+
+  /* ---------- Santa's daily wish + streak ---------- */
+  var WISH=null, chip=document.createElement('div'); chip.className='wch'; chip.style.display='none'; S.appendChild(chip);
+  function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function uid(){ return String(APP.user||'user').toLowerCase(); }
+  function yest(){ return new Date(Date.parse(today())-864e5).toISOString().slice(0,10); }
+  function streakN(){ var s=lsGet('santaStreak:'+uid()); return s&&(s.last===today()||s.last===yest())?s.n:0; }
+  function streakUp(){ var k='santaStreak:'+uid(), s=lsGet(k)||{n:0,last:''}; if(s.last===today()) return; s.n=(s.last===yest())?s.n+1:1; s.last=today(); lsSet(k,s); }
+  function loaded(){ var d=APP.db||{}; return !!(d.pos&&d.sales&&d.grns&&d.items&&d.items.length); }
+  function pendN(){ return (APP.db.pos||[]).filter(function(p){return p.status==='Pending'}).length; }
+  function mineToday(a){ var t=today(); return (a||[]).filter(function(x){return x.date===t&&x.by===APP.user&&x.status!=='Cancelled'&&x.type!=='Booking'}); }
+  function pickWish(){ var adm=!!(APP.admin||APP.head), role=APP.role, pn=pendN(), L=(typeof clientPOsLying==='function')?clientPOsLying():[],
+      openPO=(APP.db.pos||[]).some(function(p){return p.status==='Open'||p.status==='Partial'}), n=Math.min(3,pn), o={};
+    var W={
+      appr:(adm&&pn>0)?{id:'appr',base:pn,n:n,text:'Approve or reject '+n+' pending PO'+(n>1?'s':''),short:'Wish: clear '+n+' pending PO'+(n>1?'s':'')}:null,
+      lying:L.length?{id:'lying',po:L[0].no,text:'Call the client on order '+L[0].no+' - it has been lying '+L[0].age+' day'+(L[0].age==1?'':'s'),short:'Wish: call client, order '+L[0].no}:null,
+      grn:(openPO&&(adm||role==='warehouse'))?{id:'grn',text:'Receive one GRN today and unpack a gift',short:'Wish: receive 1 GRN today'}:null,
+      out:{id:'out',text:'Record your first clean stock out today (invoice + gate pass)',short:'Wish: 1 clean stock out today'} };
+    var order=adm?['appr','lying','grn','out']:role==='warehouse'?['grn','out','lying']:['lying','out'];
+    for(var i=0;i<order.length;i++) if(W[order[i]]) return W[order[i]];
+    return null; }
+  function isDone(w){ if(w.id==='appr') return pendN()<=Math.max(0,w.base-w.n);
+    if(w.id==='lying'){ var L=(typeof clientPOsLying==='function')?clientPOsLying():[]; return !L.some(function(x){return x.no===w.po}); }
+    if(w.id==='grn') return mineToday(APP.db.grns).length>=1;
+    return mineToday(APP.db.sales).length>=1; }
+  function gold(){ S.classList.toggle('gold',streakN()>=5); }
+  function celebrate(){ var n=streakN(); fanfare(); S.classList.add('jump'); setTimeout(function(){S.classList.remove('jump')},1800); pop(true);
+    showBubble('<small>Wish granted!</small>You did it: '+WISH.text.toLowerCase()+'.<br><b>Streak: '+n+' day'+(n===1?'':'s')+'</b>'+(n>=5?' - Golden Santa unlocked!':n<5?' - reach 5 for Golden Santa.':''),9000); }
+  function chipUpdate(){ if(!WISH){ chip.style.display='none'; return; } var n=streakN();
+    chip.className='wch'+(WISH.done?' ok':''); chip.style.display='block';
+    chip.textContent=WISH.done?('Wish granted ✓'+(n?'  🔥'+n:'')):(WISH.short+(n?'  🔥'+n:'')); }
+  function wishTick(){ if(!S.classList.contains('on')||!loaded()) return;
+    var k='santaWish:'+uid()+':'+today(), w=lsGet(k);
+    if(!w){ w=pickWish(); if(!w) return; lsSet(k,w); }
+    if(!WISH||WISH.id!==w.id||WISH.day!==today()){ WISH=w; WISH.day=today(); }
+    if(!WISH.done&&isDone(WISH)){ WISH.done=true; var sv=lsGet(k)||{}; sv.done=true; lsSet(k,Object.assign(sv,{done:true})); streakUp(); gold(); celebrate(); }
+    else if(w.done) WISH.done=true;
+    gold(); chipUpdate(); }
+  setInterval(wishTick,1500);
+
+  /* ---------- Santa's sleigh race on Home ---------- */
+  function reindeer(c,nose){ return '<svg viewBox="0 0 64 44" width="46" height="32"><g fill="'+c+'"><ellipse cx="28" cy="24" rx="16" ry="9"/><path d="M38 20l10-9 5 4-9 11z"/><ellipse cx="52" cy="13" rx="7.5" ry="5.5"/></g><g stroke="'+c+'" stroke-width="3" stroke-linecap="round"><path d="M17 31v9M24 32v8M33 32v8M40 31v9"/></g><path d="M49 8l-3-7m3 7l4-6m-4 2l-6-2m10 4l5-3" stroke="#7a4a21" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="12" r="1.5" fill="#fff"/><circle cx="50.4" cy="12.1" r=".7" fill="#111"/><circle cx="59" cy="14.5" r="3" fill="'+nose+'"/><path d="M12 22l-5-3 1 6z" fill="#fff"/></svg>'; }
+  function raceCard(){ var m=today().slice(0,7), by={}, disp={};
+    liveSales().forEach(function(x){ if(String(x.date).slice(0,7)!==m) return; var n=String(x.sp||x.by||'').trim(); if(!n) return; var k=n.toUpperCase(); disp[k]=disp[k]||n;
+      by[k]=(by[k]||0)+(x.lines||[]).reduce(function(a,l){return a+(+l.qty||0)},0); });
+    var rows=Object.keys(by).map(function(k){return {n:disp[k],q:by[k]}}).sort(function(a,b){return b.q-a.q}).slice(0,8), mx=rows.length?rows[0].q:0, br=['#8b5a2b','#a0522d','#7a4a21','#9c6b3a','#6b4423','#b07a45','#8a5a34','#a8683a'], lbl=''; try{lbl=mlbl(m)}catch(e){lbl=m}
+    var body=rows.length?rows.map(function(r,i){ var p=mx?r.q/mx:0; return '<div class="rl"><div class="rn" title="'+esc(r.n)+'">'+(i===0?'&#128081; ':'')+esc(r.n)+'</div><div class="rlane"><div class="rr" data-p="'+p.toFixed(3)+'" style="--p:0">'+reindeer(br[i%br.length],i===0?'#ef2b2b':'#3b2a1a')+'</div><span class="rflag">&#127937;</span></div><div class="rq">'+nf(r.q)+' pcs</div></div>'; }).join('')
+      :'<div class="rl"><div class="rn">Start line</div><div class="rlane"><div class="rr" style="--p:0">'+reindeer('#8b5a2b','#ef2b2b')+'</div><span class="rflag">&#127937;</span></div><div class="rq">0 pcs</div></div><div class="muted" style="font-size:12px;margin-top:6px">No stock out recorded yet this month - the sleigh is waiting at the start line!</div>';
+    return '<div class="card race"><div class="rt"><h2 class="sec" style="margin:0">&#127877; Santa\'s sleigh race &middot; '+esc(lbl)+'</h2><span class="muted" style="font-size:11.5px">Pieces stocked out this month &middot; leader wears Rudolph\'s red nose</span></div>'+body+'</div>'; }
+  var _vh=window.vHome;
+  if(typeof _vh==='function') window.vHome=function(){ var r=_vh.apply(this,arguments);
+    try{ var k=document.querySelector('#view .grid.kpis'); if(k){ k.insertAdjacentHTML('afterend','<div style="height:16px"></div>'+raceCard());
+      setTimeout(function(){ document.querySelectorAll('.race .rr[data-p]').forEach(function(e){ e.style.setProperty('--p',e.getAttribute('data-p')); }); },80); } }catch(e){} return r; };
+
   /* Santa roams left <-> right, hops, pauses */
   var px=-1,dir=-1,last=0,pauseUntil=0,nextAct=0,speed=0;
   function sw(){return S.offsetWidth||96;}
