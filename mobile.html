@@ -1437,12 +1437,26 @@ function vStock(){
    <div class="bar"><input class="in search" id="sq" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="characters" placeholder="Search item code or name…" value="${esc(S.stockQ)}">
      <select class="in" id="sfilter"><option value="all">All items</option><option value="instock">In stock</option><option value="zero">Zero stock</option><option value="onorder">On order</option><option value="active">Active only (hide discontinued)</option><option value="hold">Held for client orders</option></select>
      <select class="in" id="sloc"><option value="">All locations</option>${S.db.locs.map(l=>`<option>${esc(l.name)}</option>`).join('')}</select>
-     <button class="btn ghost" onclick="showBookings()">📌 Bookings (${liveBookings().length})</button><button class="btn ghost" onclick="exportStock()">⬇ Excel</button></div>
+     <button class="btn ghost" onclick="showBookings()">📌 Bookings (${liveBookings().length})</button><button class="btn ghost" onclick="exportStock()">⬇ Excel</button><button class="btn ghost" onclick="printStockPDF()">🖨 PDF with images</button></div>
    <div id="stockList"></div>`;
   $('#sq').addEventListener('input',e=>{ S.stockQ=e.target.value; S.stockLimit=60; stockList(); });
   $('#sloc').value=S.stockLoc||''; $('#sloc').addEventListener('change',e=>{ S.stockLoc=e.target.value; S.stockLimit=60; stockList(); });
   $('#sfilter').value=S.stockFilter||'all'; $('#sfilter').addEventListener('change',e=>{ S.stockFilter=e.target.value; stockList(); });
   stockList();
+}
+async function printStockPDF(){
+  const loc=S.stockLoc||'', brand=(S.stockBrand&&S.stockBrand!=='ALL')?S.stockBrand:'All brands';
+  const qv=i=>{ const s=S.stock[key(i.brand,i.sku)]; return loc?locQty(s,loc):s.close; };
+  const list=stockRows().filter(i=>qv(i)>0);
+  if(!list.length) return toast('No stock to print for this selection',true);
+  busy(true,'Preparing PDF…'); await PHOTO.ensure(list.map(i=>i.img)); busy(false);
+  const tq=list.reduce((s,i)=>s+qv(i),0);
+  $('#printArea').innerHTML = `<div class="pdoc">${docHead('STOCK LIST', esc(brand)+' · '+esc(loc||'All locations')+' · as on '+fdate(new Date())+' · quantity only')}
+  <table><thead><tr><th>#</th><th>Image</th><th>Item Code</th><th>Description</th><th style="text-align:right">Qty</th></tr></thead><tbody>
+  ${list.map((i,n)=>{ const src=sized(API.photo(i.img),300); return `<tr><td>${n+1}</td><td>${src?`<img class="pimg" src="${esc(src)}">`:''}</td><td><b>${esc(i.sku)}</b></td><td>${esc(i.name)}</td><td style="text-align:right;font-weight:800">${nf(qv(i))}</td></tr>`; }).join('')}
+  <tr class="tfoot"><td colspan="4">TOTAL (${list.length} items)</td><td style="text-align:right">${nf(tq)}</td></tr></tbody></table>
+  <div class="ft"><span>Sani Steels Pvt Ltd · Guwahati · Confidential</span><span>Printed ${fdate(new Date())}</span></div></div>`;
+  doPrint();
 }
 function stockRows(){
   let list=filterItems(S.stockQ,S.stockBrand); const f=S.stockFilter||'all';
