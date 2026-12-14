@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 11-Dec 18:25";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 14-Dec 15:05";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 <script id="modeinit">try{var m=localStorage.getItem('sspl_mode');if(!m)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-mode',m);var t=localStorage.getItem('sspl_th');if(t)document.documentElement.setAttribute('data-th',t)}catch(e){}</script>
@@ -1242,7 +1242,8 @@ function renderTabs(){
 }
 function canApprove(){ return S.head || S.admin; }
 const TAB_ROLES = {home:'*',stock:'*',newpo:['sales','head'],pos:'*',grn:['warehouse','head'],sale:['warehouse','sales','head'],transfer:['warehouse','head'],claims:['warehouse','head'],report:'*',admin:['head']};
-function canTab(t){ if(S.admin) return true; const r=TAB_ROLES[t]; return r==='*' || !!(r && r.includes(S.role)); }
+const GRN_EXTRA=['chandan.kumar'];
+function canTab(t){ if(S.admin) return true; if(t==='grn'&&GRN_EXTRA.includes(String(S.loginId||'').toLowerCase())) return true; const r=TAB_ROLES[t]; return r==='*' || !!(r && r.includes(S.role)); }
 const ROLE_LBL = {sales:'Salesperson',warehouse:'Warehouse team',head:'Team head'};
 function pendCount(){ return S.db.pos.filter(p=>p.status==='Pending').length; }
 function auth(){ return {by:S.user, pin:S.token, admin:adminPass()}; }
