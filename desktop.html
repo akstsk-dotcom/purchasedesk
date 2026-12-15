@@ -791,7 +791,7 @@ body.mobile #sq{position:sticky;top:6px;z-index:15}
 body.mobile .bar select.in{flex:1 1 calc(50% - 6px);min-width:0}
 body.mobile .bar .btn{flex:1 1 calc(50% - 6px)}
 
-body::after{content:"Build 14-Dec 15:05";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
+body::after{content:"Build 15-Dec 11:10";position:fixed;left:8px;bottom:2px;font-size:9px;color:#9aa3af;z-index:5;pointer-events:none}
 body.mobile::after{bottom:78px}
 </style>
 <script id="modeinit">try{var m=localStorage.getItem('sspl_mode');if(!m)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-mode',m);var t=localStorage.getItem('sspl_th');if(t)document.documentElement.setAttribute('data-th',t)}catch(e){}</script>
@@ -965,6 +965,7 @@ const Local = {
       case 'releaseBooking': { d.sales=d.sales||[]; const b=d.sales.find(x=>x.no===p.no&&x.type==='Booking'); if(!b) throw new Error('Booking not found'); b.status='Cancelled'; b.cancelReason='Released'; b.cancelledBy=p.by; b.cancelledAt=new Date().toISOString(); out=b; break; }
       case 'createTransfer': { const t=Object.assign({},p.tr); if(!t.lines||!t.lines.length) throw new Error('No items in transfer'); if(!t.from||!t.to||t.from===t.to) throw new Error('Choose two different locations'); d.transfers=d.transfers||[]; t.no=this.nextNo(d,'TRF',t.date); t.createdAt=new Date().toISOString(); t.status='In transit'; d.transfers.push(t); out=t; break; }
       case 'receiveTransfer': case 'cancelTransfer': { const t=(d.transfers||[]).find(x=>x.no===p.no); if(!t) throw new Error('Transfer not found'); if(t.status!=='In transit') throw new Error('This transfer is already '+t.status); if(a==='receiveTransfer'){ t.status='Received'; t.receivedBy=p.by; t.receivedAt=new Date().toISOString(); t.receivedNote=p.note||''; } else { t.status='Cancelled'; t.cancelledBy=p.by; t.cancelledAt=new Date().toISOString(); } out=t; break; }
+      case 'completeSale': { d.sales=d.sales||[]; const sl=d.sales.find(x=>x.no===p.no); if(!sl) throw new Error('Sale not found'); if(String(sl.inv||'').trim()) throw new Error('Invoice is already added for this sale'); const n=p.sale; sl.inv=n.inv; sl.ref=n.inv; sl.billFrom=n.billFrom; sl.lines=n.lines; sl.invBy=p.by; sl.invAt=new Date().toISOString(); out=sl; break; }
       case 'cancelSale': { d.sales=d.sales||[]; const sl=d.sales.find(x=>x.no===p.no); if(!sl) throw new Error('Sale not found'); if(!this.approver(d,p)) throw new Error('Only a team head or admin can cancel a sale'); sl.status='Cancelled'; sl.cancelledBy=p.by; sl.cancelledAt=new Date().toISOString(); sl.cancelReason=p.reason||''; out=sl; break; }
       default: throw new Error('Unknown action '+a);
     }
@@ -1172,6 +1173,12 @@ const Supa = {
         const t=row.data; t.status=a==='receiveTransfer'?'Received':'Cancelled'; if(a==='receiveTransfer') t.receivedNote=p.note||'';
         await this.put([{t:'transfers',op:'put',id:t.no,ver:row.ver,data:t}]);
         const r2=await this.one('transfers','no',p.no,'ver,data'); return r2?r2.data:t;
+      }
+      case 'completeSale': {
+        const row=await this.one('sales','no',p.no,'ver,data'); if(!row) throw new Error('Sale not found');
+        const sl=row.data; if(String(sl.inv||'').trim()) throw new Error('Invoice is already added for this sale');
+        const n=p.sale; sl.inv=n.inv; sl.ref=n.inv; sl.billFrom=n.billFrom; sl.lines=n.lines; sl.invBy=p.by; sl.invAt=iso();
+        await this.put([{t:'sales',op:'put',id:sl.no,ver:row.ver,data:sl}]); return sl;
       }
       case 'cancelSale': {
         const row=await this.one('sales','no',p.no,'ver,data'); if(!row) throw new Error('Sale not found');
@@ -2273,6 +2280,8 @@ function poTrackHTML(p){
 
 /* ---------- SALE TAB (stock out) ---------- */
 function saleInit(){ if(!S.sale) S.sale={loc:openLoc(),type:'Client',poNo:'',client:'',sp:(S.role==='warehouse'||S.admin)?'':(S.user||''),date:today(),ref:'',billFrom:'',inv:'',gp:'',remarks:'',lines:[],q:''}; }
+const SO_ONLY=['chandan.kumar'];
+function soOnly(){ return !S.admin && SO_ONLY.includes(String(S.loginId||'').toLowerCase()); }
 const INV_PFX={GHTY:'SSPL/SCR26/'}, GP_PFX_BORA='GST/BR/26-27/';
 function invPfx(s){ return INV_PFX[s.billFrom]||''; }
 function gpPfx(s){ return /boragaon/i.test(s.loc||'')?GP_PFX_BORA:''; }
@@ -2283,8 +2292,8 @@ function clientPOsLying(){ const m={}; const mineOnly=(S.role==='sales'&&!S.admi
 function vSale(){
   saleInit(); const t=S.saleTab||'new';
   $('#view').innerHTML=`<h2 class="sec">Sale – Stock Out</h2>
-  <div class="bar"><div class="chips"><button class="chip ${t==='new'?'on':''}" onclick="S.saleTab='new';vSale()">＋ RECORD SALE</button><button class="chip ${t==='log'?'on':''}" onclick="S.saleTab='log';vSale()">SALES LOG<small>${nf(liveSales().length)}</small></button></div></div><div id="saleBody"></div>`;
-  t==='log' ? saleLog() : saleForm();
+  <div class="bar"><div class="chips"><button class="chip ${t==='new'?'on':''}" onclick="S.saleTab='new';vSale()">＋ RECORD SALE</button><button class="chip ${t==='log'?'on':''}" onclick="S.saleTab='log';vSale()">SALES LOG<small>${nf(liveSales().length)}</small></button>${soOnly()?'':`<button class="chip ${t==='inv'?'on':''}" onclick="S.saleTab='inv';vSale()">📝 ADD INVOICE${pendInv().length?`<small>${pendInv().length}</small>`:''}</button>`}</div></div><div id="saleBody"></div>`;
+  t==='log' ? saleLog() : t==='inv' ? invForm() : saleForm();
 }
 function saleFromPO(no){ S.saleTab='new'; S.sale=null; saleInit(); pickSalePO(no); }
 function pickSalePO(no){
@@ -2310,9 +2319,9 @@ function saleForm(){
       ${s.poNo?`<div class="kv" style="margin-top:10px"><div>Client<b>${esc(s.client)}</b></div><div>Salesperson<b>${esc(s.sp)}</b></div></div>`:''}`
     :`<div class="fgrid" style="margin-top:12px"><label class="f">Customer / client name<input class="in" id="s_client" value="${esc(s.client)}" placeholder="optional"></label>
        <label class="f">Salesperson *<select class="in" id="s_sp"><option value="" ${s.sp?'':'selected'}>— Select salesperson —</option>${users.map(n=>`<option ${n===s.sp?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`}
-    <div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px">Bill from *</div>
-    <div class="chips"><button class="chip ${s.billFrom==='GHTY'?'on':''}" onclick="setSaleBill('GHTY')">🏢 GUWAHATI (SSPL)</button><button class="chip ${s.billFrom==='JORABAT'?'on':''}" onclick="setSaleBill('JORABAT')">🏬 JORABAT (SSPL MEGHALAYA)</button></div>
-    <div class="fgrid" style="margin-top:12px"><label class="f">Sale invoice no. *<span style="display:flex;gap:6px;align-items:center"><b id="s_inv_p" style="white-space:nowrap;color:var(--navy,#0B2545);${invPfx(s)?'':'display:none'}">${esc(invPfx(s))}</b><input class="in" id="s_inv" style="flex:1;min-width:0" value="${esc(s.inv)}" placeholder="${invPfx(s)?'type invoice number only':'Tally sales invoice no.'}" autocapitalize="characters" spellcheck="false"></span></label>
+    ${soOnly()?'<div class="note" style="margin-top:14px">📤 <b>Stock out only.</b> Enter the gate pass no. and the items. The sales team will add the invoice no. and sale value later using this gate pass.</div>':`<div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px">Bill from *</div>
+    <div class="chips"><button class="chip ${s.billFrom==='GHTY'?'on':''}" onclick="setSaleBill('GHTY')">🏢 GUWAHATI (SSPL)</button><button class="chip ${s.billFrom==='JORABAT'?'on':''}" onclick="setSaleBill('JORABAT')">🏬 JORABAT (SSPL MEGHALAYA)</button></div>`}
+    <div class="fgrid" style="margin-top:12px">${soOnly()?'':`<label class="f">Sale invoice no. *<span style="display:flex;gap:6px;align-items:center"><b id="s_inv_p" style="white-space:nowrap;color:var(--navy,#0B2545);${invPfx(s)?'':'display:none'}">${esc(invPfx(s))}</b><input class="in" id="s_inv" style="flex:1;min-width:0" value="${esc(s.inv)}" placeholder="${invPfx(s)?'type invoice number only':'Tally sales invoice no.'}" autocapitalize="characters" spellcheck="false"></span></label>`}
       <label class="f">Gate pass no. *<span style="display:flex;gap:6px;align-items:center"><b id="s_gp_p" style="white-space:nowrap;color:var(--navy,#0B2545);${gpPfx(s)?'':'display:none'}">${esc(gpPfx(s))}</b><input class="in" id="s_gp" style="flex:1;min-width:0" value="${esc(s.gp)}" placeholder="${gpPfx(s)?'type gate pass number only':'Gate pass no. (compulsory)'}" autocapitalize="characters" spellcheck="false"></span></label>
       <label class="f">Stock out from warehouse *<select class="in" id="s_loc" onchange="setSaleLoc(this.value)">${S.db.locs.map(l=>`<option ${l.name===s.loc?'selected':''}>${esc(l.name)}</option>`).join('')}</select><span class="muted" style="font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px">Stock will reduce from this location</span></label>
       <label class="f">Sale / delivery date *<input class="in" type="date" id="s_date" value="${esc(s.date)}" max="${today()}"></label>
@@ -2345,19 +2354,59 @@ function saleLines(){
   const s=S.sale, el=$('#s_lines'); if(!el) return;
   if(!s.lines.length){ el.innerHTML=`<div class="card empty">${s.type==='Client'?'Select a client order above – its items lying in the warehouse appear here':'Search above and add the items being sold'}</div>`; return; }
   const tq=s.lines.reduce((a,l)=>a+l.qty,0);
-  el.innerHTML=`<div class="card"><h2 class="sec">Items going out</h2>${s.lines.map((l,n)=>`<div class="ci">${imgHTML(S.idx[key(l.brand,l.sku)])}<div><div class="iname" style="font-size:13px">${esc(l.name)}</div><span class="tag">${esc(l.brand)}</span> <span class="sku">${esc(l.sku)}</span><div class="muted" style="font-size:11.5px">${s.type==='Client'?'Lying in warehouse for this order':'Free stock'}: <b>${nf(l.max)}</b></div>${s.type==='Stock'?`<div style="margin-top:5px"><input class="in" style="max-width:200px;padding:6px 8px" inputmode="decimal" placeholder="Sale value excl GST ₹" value="${l.val||''}" onchange="S.sale.lines[${n}].val=parseFloat(this.value)||0"></div>`:''}</div><div class="qty"><button onclick="saleQty(${n},${l.qty-1})">−</button><input value="${l.qty}" inputmode="numeric" onchange="saleQty(${n},this.value)"><button onclick="saleQty(${n},${l.qty+1})">+</button></div></div>`).join('')}<div class="tot"><span>${s.lines.length} item${s.lines.length>1?'s':''}</span><span>${nf(tq)} qty out</span></div></div>`;
+  el.innerHTML=`<div class="card"><h2 class="sec">Items going out</h2>${s.lines.map((l,n)=>`<div class="ci">${imgHTML(S.idx[key(l.brand,l.sku)])}<div><div class="iname" style="font-size:13px">${esc(l.name)}</div><span class="tag">${esc(l.brand)}</span> <span class="sku">${esc(l.sku)}</span><div class="muted" style="font-size:11.5px">${s.type==='Client'?'Lying in warehouse for this order':'Free stock'}: <b>${nf(l.max)}</b></div>${s.type==='Stock'&&!soOnly()?`<div style="margin-top:5px"><input class="in" style="max-width:200px;padding:6px 8px" inputmode="decimal" placeholder="Sale value excl GST ₹" value="${l.val||''}" onchange="S.sale.lines[${n}].val=parseFloat(this.value)||0"></div>`:''}</div><div class="qty"><button onclick="saleQty(${n},${l.qty-1})">−</button><input value="${l.qty}" inputmode="numeric" onchange="saleQty(${n},this.value)"><button onclick="saleQty(${n},${l.qty+1})">+</button></div></div>`).join('')}<div class="tot"><span>${s.lines.length} item${s.lines.length>1?'s':''}</span><span>${nf(tq)} qty out</span></div></div>`;
+}
+
+/* ---------- ADD INVOICE to a stock-out recorded without invoice (gate pass lookup) ---------- */
+function pendInv(){ const nm=v=>String(v||'').trim().toLowerCase(), mine=(S.role==='sales'&&!S.admin&&!S.head); return (S.db.sales||[]).filter(x=>x.type!=='Booking'&&x.status!=='Cancelled'&&!String(x.inv||'').trim()&&(!mine||nm(x.sp)===nm(S.user))); }
+function invPick(no){ S.saleTab='inv'; S.invSel=no; S.invGp=''; vSale(); }
+function invForm(){
+  const list=pendInv(), q=String(S.invGp||'').trim().toUpperCase().replace(/\s+/g,''), sel=S.invSel&&list.find(x=>x.no===S.invSel);
+  const hit=q?list.filter(x=>String(x.gp||'').toUpperCase().replace(/\s+/g,'').endsWith(q)):[];
+  const card=x=>`<div class="card" style="margin-bottom:8px;padding:11px;cursor:pointer" onclick="invPick('${jq(x.no)}')"><div style="display:flex;justify-content:space-between;gap:8px"><b>GP ${esc(x.gp||'–')}</b><span class="tag st-open">INVOICE PENDING</span></div><div class="muted" style="font-size:12.5px;margin-top:3px">${fdate(x.date)} · ${esc(x.type==='Client'?(x.client||x.poNo||'Client order'):(x.client||'Stock sale'))} · Salesperson <b style="color:var(--ink)">${esc(x.sp||'–')}</b> · ${x.lines.length} item${x.lines.length>1?'s':''} · <b>${nf(x.lines.reduce((a,l)=>a+(+l.qty||0),0))}</b> qty</div></div>`;
+  $('#saleBody').innerHTML=`<div class="card" style="margin-bottom:14px"><label class="f">Gate pass no.<input class="in" id="iv_gp" value="${esc(S.invGp||'')}" placeholder="type the gate pass number" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+    <div class="muted" style="font-size:12px;margin-top:6px">Type the gate pass given by the warehouse – the items they sent out appear here. Then add the invoice no.${''} and sale value.</div></div>
+    ${sel?'<div id="iv_sel"></div>':(q?(hit.length?hit.map(card).join(''):`<div class="card empty">No pending stock out found for gate pass “${esc(S.invGp)}”${(S.role==='sales'&&!S.admin&&!S.head)?' under your name':''}.</div>`):(list.length?`<h2 class="sec">Waiting for invoice (${list.length})</h2>`+list.map(card).join(''):'<div class="card empty">No stock out is waiting for an invoice.</div>'))}`;
+  const g=$('#iv_gp'); g.addEventListener('input',e=>{ S.invGp=e.target.value; S.invSel=null; const p=e.target.selectionStart; invForm(); const n=$('#iv_gp'); n.focus(); n.setSelectionRange(p,p); });
+  if(sel) invDetail(sel);
+}
+function invDetail(x){
+  S.invS=S.invS&&S.invS.no===x.no?S.invS:{no:x.no,billFrom:x.billFrom||'',inv:'',vals:x.lines.map(l=>+l.val||0)};
+  const v=S.invS, stock=x.type==='Stock', pf=INV_PFX[v.billFrom]||'';
+  $('#iv_sel').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:15px">${esc(x.no)} · GP ${esc(x.gp||'–')}</b><button class="btn ghost sm" onclick="S.invSel=null;S.invS=null;invForm()">✕ Close</button></div>
+    <div class="kv" style="margin-top:8px"><div>Date<b>${fdate(x.date)}</b></div><div>Type<b>${x.type==='Client'?'Against client order':'Stock / counter sale'}</b></div><div>Client<b>${esc(x.client||'–')}</b></div><div>Salesperson<b>${esc(x.sp||'–')}</b></div><div>Stock out from<b>${esc(x.loc||'–')}</b></div>${x.poNo?`<div>Client PO<b>${esc(x.poNo)}</b></div>`:''}</div>
+    <div class="f" style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px">Bill from *</div>
+    <div class="chips"><button class="chip ${v.billFrom==='GHTY'?'on':''}" onclick="S.invS.billFrom='GHTY';invDetail(S.db.sales.find(s=>s.no==='${jq(x.no)}'))">🏢 GUWAHATI (SSPL)</button><button class="chip ${v.billFrom==='JORABAT'?'on':''}" onclick="S.invS.billFrom='JORABAT';invDetail(S.db.sales.find(s=>s.no==='${jq(x.no)}'))">🏬 JORABAT (SSPL MEGHALAYA)</button></div>
+    <label class="f" style="margin-top:12px">Sale invoice no. *<span style="display:flex;gap:6px;align-items:center"><b style="white-space:nowrap;color:var(--navy,#0B2545);${pf?'':'display:none'}">${esc(pf)}</b><input class="in" id="iv_inv" style="flex:1;min-width:0" value="${esc(v.inv)}" placeholder="${pf?'type invoice number only':'Tally sales invoice no.'}" autocapitalize="characters" spellcheck="false"></span></label>
+    <h2 class="sec" style="margin-top:14px">Items sent out</h2>
+    ${x.lines.map((l,n)=>`<div class="ci">${imgHTML(S.idx[key(l.brand,l.sku)])}<div><div class="iname" style="font-size:13px">${esc(l.name)}</div><span class="tag">${esc(l.brand)}</span> <span class="sku">${esc(l.sku)}</span>${stock?`<div style="margin-top:5px"><input class="in" style="max-width:200px;padding:6px 8px" inputmode="decimal" placeholder="Sale value excl GST ₹" value="${v.vals[n]||''}" onchange="S.invS.vals[${n}]=parseFloat(this.value)||0"></div>`:''}</div><div class="qty"><b>${nf(l.qty)}</b></div></div>`).join('')}
+    <div class="actions"><button class="btn gold" onclick="saveInv()">Save invoice${stock?' &amp; calculate incentive':''}</button></div></div>`;
+  const i=$('#iv_inv'); if(i) i.addEventListener('input',e=>v.inv=e.target.value);
+}
+async function saveInv(){
+  const v=S.invS, x=v&&(S.db.sales||[]).find(s=>s.no===v.no); if(!x) return;
+  if(!v.billFrom) return toast('Select Bill from (Guwahati / Jorabat)',true);
+  const INV=pfxJoin(INV_PFX[v.billFrom]||'',v.inv); if(!INV) return toast('Enter the sale invoice no.',true);
+  const live=(S.db.sales||[]).filter(s=>s.status!=='Cancelled'&&s.type!=='Booking'&&s.no!==x.no), d1=live.find(s=>s.billFrom===v.billFrom&&String(s.inv||'').trim().toUpperCase()===INV.toUpperCase());
+  if(d1){ alert('DUPLICATE ENTRY – STOPPED\n\nInvoice '+INV+' ('+SALE_FROM[v.billFrom]+') is already recorded in '+d1.no+' by '+(d1.by||'-')+'.'); return; }
+  const stock=x.type==='Stock';
+  if(stock){ const miss=x.lines.map((l,n)=>({l,n})).filter(o=>incRate('Stock',o.l,x.loc)>0&&!(+v.vals[o.n]>0)); if(miss.length && !confirm('No sale value (excl GST) entered for '+miss.map(o=>o.l.sku).join(', ')+'.\nIncentive will NOT be counted for these items. Save anyway?')) return; }
+  const took={}, lines=x.lines.map((l,n)=>{ const l2=Object.assign({},l); if(stock){ const c=incCalc('Stock',l,x.loc,took); l2.val=+v.vals[n]||0; l2.ir=c.ir; l2.eq=c.eq; } return l2; });
+  try{ busy(true,'Saving invoice…'); await API.call('completeSale',{no:x.no,sale:{inv:INV,billFrom:v.billFrom,lines},by:S.user}); S.invS=null; S.invSel=null; S.invGp=''; await refresh(true); S.saleTab='log'; vSale(); toast('Invoice '+INV+' added to '+x.no+(stock?' – incentive updated':'')); }
+  catch(e){ if(/duplicate/i.test(e.message||'')){ await refresh(true); alert('DUPLICATE ENTRY – STOPPED\n\n'+String(e.message).replace(/^.*?DUPLICATE ENTRY:\s*/i,'')); } else toast(e.message,true); } finally{ busy(false); }
 }
 async function saveSale(){
   const s=S.sale;
   if(s.type==='Client' && !s.poNo) return toast('Select the client order',true);
   if(s.type==='Stock' && !s.sp) return toast('Select the salesperson',true);
   if(!s.lines.length) return toast('Add at least one item',true);
-  if(!s.billFrom) return toast('Select Bill from (Guwahati / Jorabat)',true);
-  const INV=pfxJoin(invPfx(s),s.inv); if(!INV) return toast('Enter the sale invoice no.',true);
+  const SO=soOnly();
+  if(!SO&&!s.billFrom) return toast('Select Bill from (Guwahati / Jorabat)',true);
+  const INV=SO?'':pfxJoin(invPfx(s),s.inv); if(!SO&&!INV) return toast('Enter the sale invoice no.',true);
   if(!s.loc) return toast('Select the warehouse location stock goes out from',true);
   const GP=pfxJoin(gpPfx(s),s.gp); if(!GP) return toast('Enter the gate pass no. (compulsory)',true);
   { const live=(S.db.sales||[]).filter(x=>x.status!=='Cancelled'&&x.type!=='Booking');
-    const d1=live.find(x=>x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===INV.toUpperCase());
+    const d1=SO?null:live.find(x=>x.billFrom===s.billFrom&&String(x.inv||'').trim().toUpperCase()===INV.toUpperCase());
     if(d1){ alert('DUPLICATE ENTRY – STOPPED\n\nInvoice '+INV+' ('+SALE_FROM[s.billFrom]+') is already recorded in '+d1.no+' by '+(d1.by||'-')+' on '+fdate(d1.date)+'.\nStock was NOT reduced again.'); return; }
     const d2=live.find(x=>String(x.gp||'').trim().toUpperCase()===GP.toUpperCase());
     if(d2){ alert('DUPLICATE ENTRY – STOPPED\n\nGate pass '+GP+' is already recorded in '+d2.no+' (Invoice '+(d2.inv||'-')+') by '+(d2.by||'-')+' on '+fdate(d2.date)+'.\nStock was NOT reduced again.'); return; } }
@@ -2368,10 +2417,10 @@ async function saveSale(){
     else { const st=S.stock[k]; mx=st?Math.max(0,Math.min(freeQty(st,s.loc),st.close-st.hold-(st.book||0))):0; }
     if(s.type==='Client'){ const lq=locQty(S.stock[k],s.loc); if(l.qty>lq) return toast(l.sku+': only '+lq+' at '+s.loc+' - transfer stock there or change the location',true); }
     if(l.qty>mx) return toast(l.sku+': only '+mx+' available now – please adjust',true); }
-  if(s.type==='Stock'){ const miss=s.lines.filter(l=>incRate('Stock',l,s.loc)>0&&!(+l.val>0)); if(miss.length && !confirm('No sale value (excl GST) entered for '+miss.map(l=>l.sku).join(', ')+'.\nIncentive will NOT be counted for these items. Record anyway?')) return; }
+  if(s.type==='Stock'&&!SO){ const miss=s.lines.filter(l=>incRate('Stock',l,s.loc)>0&&!(+l.val>0)); if(miss.length && !confirm('No sale value (excl GST) entered for '+miss.map(l=>l.sku).join(', ')+'.\nIncentive will NOT be counted for these items. Record anyway?')) return; }
   const took={};
-  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:s.billFrom,inv:INV,gp:GP,ref:INV,remarks:(s.remarks||'').trim(),by:S.user,
-    lines:s.lines.map(l=>{ const c=incCalc(s.type,l,s.loc,took); return {brand:l.brand,sku:l.sku,name:l.name,qty:l.qty,cost:l.cost,mrp:l.mrp,poNo:l.poNo||'',val:s.type==='Stock'?(+l.val||0):0,ir:c.ir,eq:c.eq}; })};
+  const sale={loc:s.loc,date:s.date,type:s.type,client:s.type==='Client'?s.client:(s.client||'').trim(),poNo:s.type==='Client'?s.poNo:'',sp:s.sp,billFrom:SO?'':s.billFrom,inv:INV,gp:GP,ref:INV,remarks:(s.remarks||'').trim(),by:S.user,
+    lines:s.lines.map(l=>{ const c=incCalc(s.type,l,s.loc,took); return {brand:l.brand,sku:l.sku,name:l.name,qty:l.qty,cost:l.cost,mrp:l.mrp,poNo:l.poNo||'',val:(s.type==='Stock'&&!SO)?(+l.val||0):0,ir:SO?0:c.ir,eq:SO?0:c.eq}; })};
   try{ busy(true,'Recording sale…'); const r=await API.call('createSale',{sale}); saleReset(); await refresh(true); S.saleTab='log'; vSale(); toast('Sale '+r.no+' recorded – stock updated'); viewSale(r.no); }
   catch(e){ if(/duplicate/i.test(e.message||'')){ await refresh(true); alert('DUPLICATE ENTRY – STOPPED\n\n'+String(e.message).replace(/^.*?DUPLICATE ENTRY:\s*/i,'')+'\n\nCheck the Sales Log.'); } else toast(e.message,true); } finally{ busy(false); }
 }
@@ -2380,7 +2429,7 @@ function saleLog(){
   const tq=x=>x.lines.reduce((a,l)=>a+(+l.qty||0),0);
   const list=(S.db.sales||[]).filter(x=>x.type!=='Booking'&&(ty==='ALL'||x.type===ty)&&(!q||(x.no+' '+(x.client||'')+' '+(x.sp||'')+' '+x.by+' '+(x.poNo||'')+' '+(x.ref||'')+' '+(x.inv||'')+' '+x.lines.map(l=>l.sku+' '+l.name).join(' ')).toLowerCase().includes(q)));
   const typ=x=>x.type==='Client'?'<span class="tag" style="background:#E3F1FB;color:#125A8A">CLIENT ORDER</span>':'<span class="tag" style="background:#EEF1F6">STOCK SALE</span>';
-  const sttag=x=>x.status==='Cancelled'?'<span class="tag st-cancelled">CANCELLED</span>':'<span class="tag st-received">STOCK OUT</span>';
+  const sttag=x=>x.status==='Cancelled'?'<span class="tag st-cancelled">CANCELLED</span>':(!x.inv?'<span class="tag st-open">INVOICE PENDING</span>':'<span class="tag st-received">STOCK OUT</span>');
   $('#saleBody').innerHTML=`<div class="bar"><input class="in search" id="slq" placeholder="Search sale no, invoice no, client, salesperson, item…" value="${esc(S.saleQ||'')}"><select class="in" id="slt"><option value="ALL">All types</option><option value="Client">Client order</option><option value="Stock">Stock sale</option></select></div>
   ${!list.length?'<div class="card empty">No sales recorded yet</div>':mob?list.map(x=>`<div class="card" style="margin-bottom:10px;padding:12px;cursor:pointer" onclick="viewSale('${jq(x.no)}')">
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14.5px;color:var(--navy)">${esc(x.no)}</b>${sttag(x)}</div>
@@ -2400,7 +2449,7 @@ function viewSale(no){
    ${x.status==='Cancelled'?`<div class="note" style="margin-bottom:12px;background:#FBEAEA;border-color:#E7B9B9;color:var(--neg)"><b>Cancelled by ${esc(x.cancelledBy)}</b> on ${fdate(x.cancelledAt)}${x.cancelReason?' — '+esc(x.cancelReason):''} · stock returned</div>`:''}
    <div class="tscroll"><table class="t cards"><thead><tr><th></th><th>Item</th><th class="num">Qty out</th></tr></thead><tbody>${x.lines.map(l=>`<tr><td class="c-img">${imgHTML(S.idx[key(l.brand,l.sku)])}</td><td><div class="iname">${esc(l.name)}</div><span class="tag">${esc(l.brand)}</span> <span class="sku">${esc(l.sku)}</span></td><td class="num"><b>${nf(l.qty)}</b></td></tr>`).join('')}</tbody></table></div>
    <div class="tot" style="display:flex;justify-content:space-between;font-weight:800;margin-top:10px"><span>${x.lines.length} item${x.lines.length>1?'s':''}</span><span>${nf(tq)} qty out</span></div>
-   <div class="actions">${can?`<button class="btn red" onclick="cancelSale('${jq(x.no)}')">Cancel sale (return stock)</button>`:''}</div>`);
+   <div class="actions">${(!x.inv&&x.status!=='Cancelled'&&!soOnly())?`<button class="btn gold" onclick="closeModal();invPick('${jq(x.no)}')">📝 Add invoice no. &amp; value</button>`:''}${can?`<button class="btn red" onclick="cancelSale('${jq(x.no)}')">Cancel sale (return stock)</button>`:''}</div>`);
 }
 async function cancelSale(no){
   const reason=prompt('Reason for cancelling this sale (the stock will be returned):'); if(reason===null) return;
